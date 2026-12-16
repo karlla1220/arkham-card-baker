@@ -1,0 +1,8 @@
+fonttools>=4.50
+brotli>=1.1
+pillow>=11
+numpy>=2
+opencv-python-headless>=4.10
+playwright>=1.48
+rapidocr>=3
+onnxruntime>=1.20

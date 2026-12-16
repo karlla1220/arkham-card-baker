@@ -1,0 +1,18 @@
+# third-party assets and everything built from them -- local only, never commit or publish
+vendor/
+fonts/
+images
+images_*/
+plates
+build/
+out/
+out_*/
+cards_*.json
+frames_fit.json
+body_fit.json
+labels.tsv
+untranslated_*.tsv
+work/
+.venv/
+__pycache__/
+.DS_Store

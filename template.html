@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendered Card Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400;1,700&family=Alegreya+Sans:ital,wght@0,500;0,700;1,500&family=Noto+Serif+KR:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: "Arkham"; src: url(data:font/woff2;base64,%%FONT_ARKHAM%%) format("woff2"); }
+@font-face { font-family: "ArkhamIcons"; src: url(data:font/woff2;base64,%%FONT_ARKHAMICONS%%) format("woff2"); }
+@font-face { font-family: "ArkhamSlim"; src: url(data:font/woff2;base64,%%FONT_ARKHAMSLIM%%) format("woff2"); }
+@font-face { font-family: "Teutonic"; src: url(data:font/woff2;base64,%%FONT_TEUTONIC%%) format("woff2"); }
+/*%%FONT_FACES%%*/
+
+:root {
+  --pg-bg: var(--background, #121619);
+  --pg-fg: var(--foreground, #e9e4d6);
+  --pg-muted: var(--muted-foreground, #9aa1a6);
+  --pg-card: var(--card, #1b2125);
+  --pg-border: var(--border, #2c3439);
+  --pg-accent: #c9a54a;
+
+  --f-guardian: #2a6fb5;
+  --f-seeker: #d98a1c;
+  --f-rogue: #1f8d39;
+  --f-mystic: #6b49b5;
+  --f-survivor: #c42b36;
+  --f-neutral: #66615b;
+  --f-mythos: #3b3631;
+
+  --s-willpower: #1e5aa6;
+  --s-intellect: #7a3c93;
+  --s-combat: #a3252b;
+  --s-agility: #11773a;
+  --s-wild: #6f6a63;
+
+  --rc-bg: #fffdf6;
+  --rc-fg: #1d1a16;
+  --rc-sub: #5f584e;
+  --rc-rule: #c9c1b0;
+  --rc-chip: #f1ece0;
+  --rc-bar: #ddd8cc;
+  --rc-shadow: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px rgba(0,0,0,.25);
+
+  --kr: "KR NotoSerifKR", "Noto Serif KR", serif;
+  --krt: "KR %%TITLE_FONT%%", "Noto Serif KR", serif; /* build.py --title-font */
+}
+body.cards-dark {
+  --rc-bg: #212a30;
+  --rc-fg: #ece6d7;
+  --rc-sub: #a49e8f;
+  --rc-rule: #46525a;
+  --rc-chip: #2d373e;
+  --rc-bar: #2a343a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--pg-fg); font-family: "Alegreya Sans", "Noto Sans KR", "Noto Sans SC", system-ui, sans-serif; }
+body.standalone { background: var(--pg-bg); }
+.page { max-width: 1320px; margin: 0 auto; padding: 0 0 32px; }
+code { font-size: .85em; }
+
+/* per-language card fonts: --cf body, --tf title */
+.lang-en, .lang-fr, .lang-de, .lang-es, .lang-it { --cf: "SE Nimbus", "Alegreya", "Noto Serif", serif; --sf: "SE Nimbus", "Alegreya Sans", sans-serif; --tf: "SE Arkhamic", "Alegreya", serif; --hf: var(--cf); --hw: 700; }
+.lang-ru { --cf: "Alegreya", "Noto Serif", serif; --sf: "Alegreya Sans", sans-serif; --tf: "Alegreya", "Noto Serif", serif; --hf: var(--cf); --hw: 700; }
+/* Korean: one face for card names (--krt), another for everything else (--kr).
+   The title face carries its own weight, so it is not faux-bolded. */
+.lang-ko { --cf: var(--kr); --sf: var(--kr); --tf: var(--krt); --hf: var(--krt); --hw: 400; }
+.lang-zh-cn { --cf: "Noto Serif SC", serif; --sf: "Noto Serif SC", serif; --tf: "Noto Serif SC", serif; --hf: var(--cf); --hw: 700; }
+.lang-zh { --cf: "Noto Serif TC", serif; --sf: "Noto Serif TC", serif; --tf: "Noto Serif TC", serif; --hf: var(--cf); --hw: 700; }
+
+/* ---------- top controls ---------- */
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+  padding: 10px 0 12px; background: color-mix(in srgb, var(--pg-bg) 92%, transparent); backdrop-filter: blur(6px); }
+.topbar h1 { font-family: "Teutonic", serif; font-weight: normal; font-size: 1.45rem; margin: 0; color: var(--pg-accent); }
+.ctl { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--pg-muted); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--pg-border); border-radius: 999px; overflow: hidden; }
+.seg button { all: unset; cursor: pointer; padding: 5px 10px; font-size: .8rem; color: var(--pg-fg); font-family: inherit; }
+.seg button + button { border-left: 1px solid var(--pg-border); }
+.seg button[aria-pressed="true"] { background: var(--pg-accent); color: #1a1508; font-weight: 700; }
+.seg button:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: -2px; }
+.seg button[disabled] { opacity: .35; cursor: not-allowed; }
+
+section.block { margin-top: 28px; }
+.block > h2 { font-family: "Noto Serif KR", serif; font-size: 1.15rem; margin: 0 0 4px; }
+.block > .lede { margin: 0 0 14px; color: var(--pg-muted); font-size: .9rem; line-height: 1.55; max-width: 84ch; }
+.panel { background: var(--pg-card); border: 1px solid var(--pg-border); border-radius: 12px; padding: 16px; }
+.warn-box { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid #8a6d2a; background: rgba(201,165,74,.08); font-size: .85rem; line-height: 1.5; color: var(--pg-fg); }
+
+/* ---------- icon glyphs ---------- */
+.ico { display: inline-block; font-style: normal; font-weight: normal; line-height: 1; vertical-align: -0.08em; }
+.ico::before { font-family: "Arkham"; }
+.ico.svg svg { height: 1em; width: auto; vertical-align: -0.12em; }
+/* SE's own inline icons: the codex / seal glyphs (AHLCGSymbol, like the other text icons) and the day / night / blood
+   pictures, 0.08in = 12px on the 375px card = 0.86em of the 14px Korean body, on the baseline */
+.ico.svg .sesym { font-family: "SE AHLCGSymbol"; font-style: normal; font-size: 0.87em; }
+.ico.svg img { height: 0.8em; width: auto; vertical-align: -0.15em; }
+.se-body .ico.svg { display: inline; line-height: 0; vertical-align: 0.11em; }
+/* On the card the text icons come from the Strange Eons plugin's AHLCGSymbol font, the printed glyphs: SE sets them
+   at 6.8pt next to 7.8pt body text: 0.87em. The glyph spans -0.25..0.85em of its size; raised 0.11em it covers the same
+   -0.11..0.85em as the Hangul beside it, so it neither drops below the line nor touches the next one. line-height 0. */
+.se-body :is(.ico-action, .ico-fast, .ico-free, .ico-reaction, .ico-willpower, .ico-intellect, .ico-combat, .ico-agility, .ico-wild, .ico-guardian, .ico-seeker, .ico-rogue, .ico-mystic, .ico-survivor, .ico-elder_sign, .ico-auto_fail, .ico-skull, .ico-cultist, .ico-tablet, .ico-elder_thing, .ico-bless, .ico-curse, .ico-frost, .ico-per_investigator) { display: inline; line-height: 0; vertical-align: 0.11em; } /* inline, not inline-block: an inline-block with line-height 0 puts its baseline mid-glyph and the icon drops */
+.se-body :is(.ico-action, .ico-fast, .ico-free, .ico-reaction, .ico-willpower, .ico-intellect, .ico-combat, .ico-agility, .ico-wild, .ico-guardian, .ico-seeker, .ico-rogue, .ico-mystic, .ico-survivor, .ico-elder_sign, .ico-auto_fail, .ico-skull, .ico-cultist, .ico-tablet, .ico-elder_thing, .ico-bless, .ico-curse, .ico-frost, .ico-per_investigator)::before { font-family: "SE AHLCGSymbol"; font-size: 0.87em; }
+.se-body .ico-action::before { content: "n"; }
+.se-body .ico-fast::before { content: "f"; }
+.se-body .ico-free::before { content: "f"; }
+.se-body .ico-reaction::before { content: "r"; }
+.se-body .ico-willpower::before { content: "w"; }
+.se-body .ico-intellect::before { content: "i"; }
+.se-body .ico-combat::before { content: "c"; }
+.se-body .ico-agility::before { content: "a"; }
+.se-body .ico-wild::before { content: "?"; }
+.se-body .ico-guardian::before { content: "G"; }
+.se-body .ico-seeker::before { content: "K"; }
+.se-body .ico-rogue::before { content: "R"; }
+.se-body .ico-mystic::before { content: "M"; }
+.se-body .ico-survivor::before { content: "V"; }
+.se-body .ico-elder_sign::before { content: "E"; }
+.se-body .ico-auto_fail::before { content: "T"; }
+.se-body .ico-skull::before { content: "S"; }
+.se-body .ico-cultist::before { content: "C"; }
+.se-body .ico-tablet::before { content: "A"; }
+.se-body .ico-elder_thing::before { content: "L"; }
+.se-body .ico-bless::before { content: "D"; }
+.se-body .ico-curse::before { content: "U"; }
+.se-body .ico-frost::before { content: "H"; }
+.se-body .ico-per_investigator::before { content: "p"; }
+.ico-action::before { content: "\0049"; }
+.ico-fast::before, .ico-free::before { content: "\0075"; }
+.ico-reaction::before { content: "\0079"; }
+.ico-willpower::before { content: "\0041"; }
+.ico-intellect::before { content: "\0046"; }
+.ico-combat::before { content: "\0044"; }
+.ico-agility::before { content: "\0053"; }
+.ico-wild::before { content: "\0047"; }
+.ico-guardian::before { content: "\0051"; }
+.ico-seeker::before { content: "\0045"; }
+.ico-rogue::before { content: "\0054"; }
+.ico-mystic::before { content: "\0057"; }
+.ico-survivor::before { content: "\0052"; }
+.ico-elder_sign::before { content: "\0058"; font-size: 1.2em; }
+.ico-auto_fail::before { content: "\005A"; font-size: 1.2em; }
+.ico-neutral::before { font-family: "ArkhamSlim"; content: "\0046"; }
+.ico-skull::before { font-family: "ArkhamIcons"; content: "\e910"; }
+.ico-cultist::before { font-family: "ArkhamIcons"; content: "\e911"; }
+.ico-tablet::before { font-family: "ArkhamIcons"; content: "\e912"; }
+.ico-elder_thing::before { font-family: "ArkhamIcons"; content: "\e913"; }
+.ico-curse::before { font-family: "ArkhamIcons"; content: "\e929"; }
+.ico-bless::before { font-family: "ArkhamIcons"; content: "\e92a"; }
+.ico-per_investigator::before { font-family: "ArkhamIcons"; content: "\e915"; }
+.ico-frost::before { font-family: "ArkhamSlim"; content: "\0062"; }
+.ico-willpower { color: var(--s-willpower); } .ico-intellect { color: var(--s-intellect); }
+.ico-combat { color: var(--s-combat); } .ico-agility { color: var(--s-agility); } .ico-wild { color: var(--s-wild); }
+body.cards-dark .rc .ico-willpower, .picker .ico-willpower { color: #6fa3e6; }
+body.cards-dark .rc .ico-intellect, .picker .ico-intellect { color: #c08ad6; }
+body.cards-dark .rc .ico-combat, .picker .ico-combat { color: #ea6a70; }
+body.cards-dark .rc .ico-agility, .picker .ico-agility { color: #5cc982; }
+body:not(.cards-dark) .picker .rc .ico-willpower, body:not(.cards-dark) .picker .rt .ico-willpower { color: var(--s-willpower); }
+body:not(.cards-dark) .picker .rc .ico-intellect, body:not(.cards-dark) .picker .rt .ico-intellect { color: var(--s-intellect); }
+body:not(.cards-dark) .picker .rc .ico-combat, body:not(.cards-dark) .picker .rt .ico-combat { color: var(--s-combat); }
+body:not(.cards-dark) .picker .rc .ico-agility, body:not(.cards-dark) .picker .rt .ico-agility { color: var(--s-agility); }
+
+.fac-guardian { --fac: var(--f-guardian); } .fac-seeker { --fac: var(--f-seeker); } .fac-rogue { --fac: var(--f-rogue); }
+.fac-mystic { --fac: var(--f-mystic); } .fac-survivor { --fac: var(--f-survivor); } .fac-neutral { --fac: var(--f-neutral); }
+.fac-mythos { --fac: var(--f-mythos); }
+
+/* =====================================================================
+   ArkhamCards-style rendered card
+   ===================================================================== */
+.rc { position: relative; background: var(--rc-bg); color: var(--rc-fg); border: 2px solid var(--fac);
+  border-radius: 12px; overflow: hidden; box-shadow: var(--rc-shadow); font-family: var(--cf); font-size: 15.5px; }
+.rc-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 16px; color: #fff; min-height: 64px;
+  background-color: var(--fac);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24'%3E%3Cpath d='M0 0L40 24M40 0L0 24' stroke='%23fff' stroke-opacity='.13' stroke-width='1.4' fill='none'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.10)); }
+.rc-head .title { flex: 1; min-width: 0; }
+.rc-head .name { margin: 0; font-family: var(--hf); font-size: 1.62em; font-weight: var(--hw); line-height: 1.1; letter-spacing: .005em; text-shadow: 0 1px 1px rgba(0,0,0,.28); }
+.rc-head .name .uniq { font-size: .72em; margin-left: .18em; vertical-align: .12em; }
+.rc-head .sub { margin: 2px 0 0; font-style: italic; font-size: 1.08em; opacity: .96; }
+.lang-ko .rc-head .sub, :is(.lang-zh, .lang-zh-cn) .rc-head .sub { font-style: normal; opacity: .9; }
+.rc-head .facglyph { flex: none; font-size: 2.3em; color: #fff; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+/* cost/level badge (ArkhamCards CardCostIcon style): faction disc + offset ring + level pips */
+.cb { position: relative; flex: none; display: inline-grid; place-items: center; width: var(--cb-size, 40px); height: var(--cb-size, 40px);
+  --cb-c: color-mix(in srgb, var(--fac) 72%, white); --cb-ink: #182024; }
+.cb svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cb .d { fill: var(--cb-c); } .cb .r { fill: none; stroke: var(--cb-c); stroke-width: 1.35; } .cb .p { fill: var(--cb-c); }
+.cb b { position: relative; margin-top: -6%; font-family: "Teutonic", serif; font-weight: normal; color: var(--cb-ink); font-size: calc(var(--cb-size, 40px) * .5); line-height: 1; }
+.cb b.wide { font-size: calc(var(--cb-size, 40px) * .38); }
+.cb .ico { position: relative; margin-top: -6%; color: var(--cb-ink); font-size: calc(var(--cb-size, 40px) * .42); }
+.cb.inv { --cb-c: #fff; --cb-ink: var(--fac); filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+/* ArkhamCards glyph version: level_N (disc + offset ring + pips) and the `cost` digit font, laid out like
+   CardCostIcon (36px box, 32px glyph, digits 18px / 14px for 10+, lifted by 6px bottom padding). */
+.fac-guardian { --fac-hi: #5cb4fd; } .fac-seeker { --fac-hi: #efa345; } .fac-rogue { --fac-hi: #48b14f; }
+.fac-mystic { --fac-hi: #ba81f2; } .fac-survivor { --fac-hi: #ec5d66; } .fac-neutral { --fac-hi: #aba59c; } .fac-mythos { --fac-hi: #aba59c; }
+.cb.ac { --cb-c: var(--fac-hi, #aba59c); --cb-ink: #24303c; }
+.cb.ac.inv { --cb-c: #fff; --cb-ink: #fff; }
+.cb.ac .g { position: absolute; inset: 0; display: grid; place-items: center; font-family: "AC App"; font-style: normal; font-weight: normal;
+  font-size: calc(var(--cb-size, 40px) * .889); line-height: 1; color: var(--cb-c); speak: never; }
+.cb.ac b { margin-top: 0; padding-bottom: calc(var(--cb-size, 40px) * .15); font-family: "AC Cost", "Teutonic", serif; font-size: calc(var(--cb-size, 40px) * .42); }
+.cb.ac b.wide { font-size: calc(var(--cb-size, 40px) * .32); }
+.cb.ac .ico { margin-top: 0; padding-bottom: calc(var(--cb-size, 40px) * .11); font-size: calc(var(--cb-size, 40px) * .49); }
+.rc-head .lvl { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: .22em; }
+.rc-head .lvl i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+
+.rc-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 14px 16px 0; }
+.rc-body.noart { grid-template-columns: 1fr; }
+.rc-line { margin: 0 0 4px; font-family: var(--sf); font-size: 1.02em; line-height: 1.35; }
+.rc-line b { font-weight: 700; }
+.rc-traits { margin: 0 0 8px; font-family: var(--sf); font-weight: 700; font-style: italic; font-size: 1.12em; }
+/* Traits are bold italic on the printed card. CJK faces ship no italic, so the browser slants them
+   (synthetic oblique) -- keep font-synthesis on for this. */
+.rc-traits, .se-body .ts, .rt .meta i, .specimen .s-tr, .lrow .ls .tr,
+.rc-flavor, .se-body .fl, .specimen .s-fl { font-synthesis: weight style; }
+/* bake mode: one face, 2x, nothing else on the page */
+body.bake { background: transparent; margin: 0; }
+body.bake .page { padding: 0; max-width: none; }
+.bake-face { width: 750px; }
+.ed { padding: 12px; font-size: 13px; }
+.ed-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.ed-bar select { max-width: 340px; }
+.ed-help { color: var(--pg-muted); font-size: 12px; }
+.ed-main { display: flex; gap: 14px; align-items: flex-start; }
+.ed-card { position: relative; flex: none; }
+.ed-card .ed-orig { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ed-card .se-stage > .se-name, .ed-card .se-stage > .se-sub, .ed-card .se-stage > .se-label, .ed-card .se-stage > .se-body, .ed-card .se-stage > .se-vrail, .ed-card .se-stage > .se-cost { cursor: move; touch-action: none; }
+.ed-card.outl .se-stage > :is(.se-name, .se-sub, .se-label, .se-body, .se-vrail, .se-cost) { outline: 1px dashed #e0339a; }
+.ed-card .se-stage > .ed-sel { outline: 1.5px solid #19a0ff !important; background-color: #19a0ff14;
+  background-image: linear-gradient(#19a0ff, #19a0ff), linear-gradient(#19a0ff, #19a0ff); /* centre crosshair */
+  background-size: 1px 100%, 100% 1px; background-position: center; background-repeat: no-repeat; }
+.ed-side { flex: 1; min-width: 260px; max-height: calc(100vh - 80px); overflow: auto; }
+.ed-row { padding: 5px 7px; border: 1px solid var(--pg-border); border-radius: 6px; margin-bottom: 4px; cursor: pointer; font-family: ui-monospace, monospace; font-size: 11.5px; }
+.ed-row.sel { border-color: #19a0ff; } .ed-row.mv { background: #19a0ff12; } .ed-row i { color: var(--pg-muted); }
+.ed-h { margin: 10px 0 4px; font-weight: 600; }
+#ed-json { width: 100%; height: 160px; font-family: ui-monospace, monospace; font-size: 11px; }
+.bake-face.land { width: 1050px; }
+.bake-face .se { border-radius: 0; box-shadow: none; }
+.rc-kv { margin: 0 0 6px; font-family: var(--sf); color: var(--rc-sub); font-size: .98em; }
+.rc-kv b { color: var(--rc-fg); font-weight: 700; }
+.rc-line img, .rc-kv img { width: 18px; height: 18px; object-fit: contain; vertical-align: -3px; margin-left: 3px; filter: brightness(.3); }
+body.cards-dark .rc-line img, body.cards-dark .rc-kv img { filter: invert(.85); }
+.skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.sk { display: inline-flex; align-items: center; gap: 2px; justify-content: center; padding: 2px 8px 1px; border-radius: 7px; background: var(--rc-chip);
+  font-family: "Alegreya", serif; font-size: 1.55em; line-height: 1.15; }
+.sk .ico { font-size: .95em; }
+.sk small { font-family: var(--sf); font-size: .42em; color: var(--rc-sub); margin-right: 4px; align-self: center; }
+.icons-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-family: var(--sf); color: var(--rc-sub); font-size: .95em; }
+.icons-row .commit { font-size: 1.45em; display: inline-flex; gap: 4px; }
+.hs { display: flex; gap: 18px; align-items: center; margin: 2px 0 8px 4px; }
+.hs span { width: 42px; height: 46px; display: grid; place-items: center; font-family: "Teutonic", serif; color: #fff; font-size: 1.4em; padding-top: 2px;
+  text-shadow: 0 0 3px #000, 0 0 2px #000; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.portrait { position: relative; overflow: hidden; border-radius: 10px; background: #000; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.portrait img { position: absolute; max-width: none; display: block; }
+.rc-text { margin: 12px 16px 0; padding: 1px 0 1px 13px; border-left: 3px solid var(--rc-rule); font-size: 1.12em; line-height: 1.5; }
+.lang-ko .rc-text { line-height: 1.62; word-break: keep-all; }
+.rc-text p { margin: 0 0 .2em; }
+.rc-text b { font-family: var(--sf); font-weight: 700; }
+.rc-text .ico { font-size: 1.05em; color: var(--rc-fg); }
+.rc-text blockquote { margin: .1em 0 .5em; font-style: italic; color: var(--rc-sub); }
+.rc-text hr { border: 0; border-top: 1px solid var(--rc-rule); margin: .5em 0; }
+.rc-flavor { margin: 14px 16px 0; font-style: italic; color: var(--rc-sub); font-size: 1.08em; line-height: 1.45; }
+.lang-ko .rc-flavor, :is(.lang-zh, .lang-zh-cn) .rc-flavor { word-break: keep-all; }
+.rc-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 16px 0; padding: 9px 0 11px; border-top: 1px solid var(--rc-rule);
+  color: var(--rc-sub); font-size: .98em; font-family: var(--cf); }
+.rc-foot svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; fill: currentColor; }
+.rc-bar { display: flex; gap: 0; background: var(--rc-bar); }
+.rc-bar button { all: unset; cursor: pointer; flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 18px; font-family: var(--cf); font-size: 1.08em; color: var(--rc-sub); }
+.rc-bar button + button { border-left: 1px solid var(--rc-rule); }
+.rc-bar button:hover { color: var(--rc-fg); }
+.rc-bar .q { font-family: "Teutonic", serif; font-size: 1.3em; color: var(--rc-fg); }
+
+.img-face { position: relative; border-radius: 4.2% / 3%; overflow: hidden; box-shadow: var(--rc-shadow); background: #000; }
+.img-face img { display: block; width: 100%; height: auto; }
+
+/* =====================================================================
+   Strange Eons-style composite face (blank frame + original art + text)
+   ===================================================================== */
+.se { position: relative; width: 100%; aspect-ratio: 375 / 525; border-radius: 4.2% / 3%; overflow: hidden; box-shadow: var(--rc-shadow); background: #111; }
+.se-stage { position: absolute; left: 0; top: 0; width: 375px; height: 525px; transform-origin: 0 0; }
+.se-stage > * { position: absolute; margin: 0; }
+.se-base { left: 0; top: 0; width: 375px; height: 525px; }
+.se-tpl { left: -18px; top: -18px; width: 411px; height: 561px; }
+.se.land { aspect-ratio: 525 / 375; border-radius: 3% / 4.2%; }
+.se.land .se-stage { width: 525px; height: 375px; }
+.se-base.land { width: 525px; height: 375px; }
+.se-tpl.land { width: 561px; height: 411px; }
+.se-win { background-repeat: no-repeat; }
+.se-win.rd { border-radius: 50%; }
+.se-name { display: flex; align-items: center; font-family: var(--tf); font-size: 23px; color: #131110; white-space: nowrap; line-height: 1; }
+/* Korean sizes follow the official Korean print (measured from the rulebook card examples, 150 dpi):
+   name 11pt, subtitle/traits 6pt, body 6.5pt, flavour 5.5pt, type line 5.5pt, victory 7pt. */
+.lang-ko .se-name { font-size: 22.9px; }
+:is(.lang-zh, .lang-zh-cn) .se-name { font-weight: 700; font-size: 21px; }
+.se-name .u { font-style: normal; font-size: .7em; margin-right: .2em; vertical-align: .1em; }
+.se-sub { display: flex; align-items: center; justify-content: center; font-family: var(--cf); font-style: italic; font-size: 14px; color: #131110; white-space: nowrap; }
+.lang-ko .se-sub, :is(.lang-zh, .lang-zh-cn) .se-sub { font-style: normal; font-size: 12.5px; }
+.se-label { display: flex; align-items: center; justify-content: center; font-family: var(--cf); font-weight: 700; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: #131110; white-space: nowrap; }
+.se-cost { display: flex; align-items: center; justify-content: center; font-family: "SE Arkhamic", "Teutonic", serif; font-size: 34px; color: #fff; line-height: 1;
+  text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 1.5px 0 #000, 0 -1.5px 0 #000, 1.5px 0 0 #000, -1.5px 0 0 #000; }
+.se-stat { display: flex; align-items: center; justify-content: center; font-family: "SE Bolton", "Teutonic", serif; font-size: 29px; line-height: 1; color: #fef1db; }
+.se-stat.hp { text-shadow: -1.5px -1.5px 0 #c82127, 1.5px -1.5px 0 #c82127, -1.5px 1.5px 0 #c82127, 1.5px 1.5px 0 #c82127, 0 1.5px 0 #c82127, 0 -1.5px 0 #c82127; }
+.se-stat.san { text-shadow: -1.5px -1.5px 0 #18477a, 1.5px -1.5px 0 #18477a, -1.5px 1.5px 0 #18477a, 1.5px 1.5px 0 #18477a, 0 1.5px 0 #18477a, 0 -1.5px 0 #18477a; }
+.se-body { overflow: hidden; font-family: var(--cf); font-size: 16.25px; line-height: 1.17; color: #161412; }
+.lang-ko .se-body { line-height: 1.3; font-size: 14px; text-align: justify; word-break: break-all; line-break: strict; }
+/* the Korean print justifies rules text and breaks anywhere (even inside a word); flavour and
+   traits are centred and break between words */
+.lang-ko .se-label { font-size: 12.5px; letter-spacing: 0; font-weight: 500; transform: translateY(-3px); } /* official: 12.57px, ~3px above the plugin region */
+:is(.lang-zh, .lang-zh-cn) .se-body { line-height: 1.3; font-size: 15px; }
+.se-body .ts { text-align: center; font-weight: 700; font-style: italic; margin: 0 0 .5em; font-size: .93em; line-height: 1.25; word-break: keep-all; }
+.se-body .st { font-style: italic; margin: 0 0 .55em; text-align: justify; }
+.se-body .st.rule { border-left: 3px double #5d5141; padding-left: 10px; margin-left: 4px; }
+.se-body blockquote { font-style: italic; text-align: justify; border-left: 3px double #5d5141; padding-left: 10px; margin: .2em 0 .35em 4px; } /* story text inside the rules (04123b): same bar as a separate story field */
+.se-body .st p { margin: 0 0 .3em; }
+.se-label.pl { transform: translate(-1.3px, -1.8px); } /* centre of 자산/이벤트/능력 on the official Korean cards (rulebook p.3) */
+.lang-ko .se-label.pl { font-size: 10.5px; }
+.se-label.pl.w { transform: translate(-1.3px, -3.3px); }
+.se-label.pl.d { transform: translate(-1.3px, -3.1px); }
+.se-label.idx { font-family: var(--cf); font-weight: 700; font-size: 12.5px; text-transform: none; transform: none !important; }
+.se-label.idx.sm { font-size: 9px; }
+.se-label.diff { font-size: 11.9px; font-weight: 700; transform: translateY(1.6px) !important; }
+.se-vrail { position: absolute; }
+.se-name.lt, .se-sub.lt { color: #f4ecdc; } /* parallel investigators: light text on the dark ribbon */
+.se-name.ul span { border-bottom: 3px double #2a241d; padding: 0 8px 3px; }
+.se-vrail > .se-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); justify-content: center; }
+.se-body.ch { display: flex; flex-direction: column; justify-content: flex-start; }
+/* text goes first, top-down with a fixed gap; each token is then centred on its own paragraph */
+.se-body.ch .ch-row { display: grid; grid-template-columns: 66px 1fr; gap: 12px; align-items: center; margin-bottom: 1.7em; min-height: 36px; }
+.se-body.ch .ch-row:last-child { margin-bottom: 0; }
+.se-body.ch .ch-row > .ch-toks { justify-self: center; display: flex; flex-direction: column; gap: 8px; }
+.se-body.ch .ch-row.multi > div { border-left: 3px double #3b2d22aa; padding-left: 8px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.se-body.ch .ch-row p { margin: 0 0 .2em; }
+.se-body.ch .ch-tok { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 35%, #6d5a45, #2b2118 70%); box-shadow: 0 0 0 2px #b59d72, 0 1px 3px #0007; }
+.se-enc { display: grid; place-items: center; color: #1b1814; }
+.se-enc svg, .se-body.ch .ch-tok.svg svg { width: 100%; height: 100%; display: block; }
+.se-body.ch .ch-tok.svg { background: none; box-shadow: 0 1px 3px #0006; }
+.se-body.ch .ch-intro { font-style: italic; text-align: center; margin: 0 0 .6em; }
+.se-body.ch .ch-intro p { margin: 0; }
+.se-body.ch .ch-tok .ico { color: #f3e6cc !important; font-size: 22px; vertical-align: 0; }
+.se-body .vic { text-align: center; font-weight: 700; margin: .3em 0 0; font-size: 1.08em; }
+.se-body .vic.r { text-align: right; }
+.se-body .se-float { float: left; shape-outside: margin-box; margin: 0 6px 0 0; }
+.se-body .se-arc { display: block; }
+.rune { font-family: "ArkhamSlim"; font-style: normal; font-weight: 400; }
+.se-body .tx p { margin: 0 0 .3em; }
+.se-body .tx p:last-child { margin-bottom: 0; }
+.se-body .tx b { font-weight: 700; }
+.se-body .fl { text-align: center; font-style: italic; margin: .45em 0 0; font-size: .93em; line-height: 1.38; word-break: keep-all; text-wrap: pretty; }
+.lang-ko .se-body .fl, :is(.lang-zh, .lang-zh-cn) .se-body .fl { color: #3f3a33; }
+.se-body .fl cite { display: block; text-align: right; font-style: inherit; } /* the print sets the source on its own line: "–H. P. Lovecraft, ..." (01064) */
+.se-body .fl cite::before { content: '–'; }
+.se-body .ico { color: #161412 !important; }
+.se-body .ico-neutral { font-size: 1.05em; vertical-align: -0.12em; } /* the one text icon not in AHLCGSymbol; the rest are sized/placed above */
+.se-foot { display: flex; align-items: center; font: 8.5px "Alegreya Sans", sans-serif; color: #fff; white-space: nowrap; }
+.se-foot.r { justify-content: flex-end; }
+.se-none { display: grid; place-items: center; aspect-ratio: 375 / 525; border-radius: 12px; border: 1px dashed var(--pg-border); color: var(--pg-muted); font-size: .85rem; text-align: center; padding: 20px; }
+
+/* ---------- section 1: compare ---------- */
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pill { all: unset; cursor: pointer; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--pg-border); font-size: .9rem; color: var(--pg-fg); font-family: "Alegreya", var(--krt), serif; }
+.pill[aria-pressed="true"] { border-color: var(--pg-accent); color: var(--pg-accent); }
+.compare3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.compare3 h3 { margin: 0 0 8px; font-size: .92rem; color: var(--pg-muted); font-weight: 500; }
+.compare3 h3 b { color: var(--pg-fg); }
+.compare3 .col-se { max-width: 360px; }
+.current-mimic { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; }
+.current-mimic .cimg { width: 190px; flex: none; }
+.current-mimic .cimg.sideways { width: 290px; }
+.current-mimic .cimg img { width: 100%; border-radius: 10px; display: block; }
+.cdata { --panel: #6a6763; flex: 1; min-width: 170px; max-width: 250px; display: flex; flex-direction: column; font-size: 13px; color: #111; }
+.cdata .h { background: var(--panel); color: #fff; padding: 8px 12px; border-radius: 12px 12px 0 0; font-family: "Noto Sans KR", sans-serif; font-weight: 700; }
+.cdata .b { flex: 1; background: rgba(212,212,212,.96); padding: 12px; border-radius: 0 0 12px 12px; font-family: "Noto Serif KR", "Noto Serif SC", serif; }
+.cdata .b .info { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.cdata .b .txt { border-left: 2px solid var(--panel); padding: 0 8px; margin-bottom: 8px; }
+.cdata .b .txt p { margin: 0 0 4px; }
+.cdata .b .fl { font-style: italic; font-size: .9em; }
+.notes { margin: 12px 0 0; padding-left: 18px; font-size: .86rem; line-height: 1.6; color: var(--pg-muted); }
+.notes b { color: var(--pg-fg); }
+.badge { display: inline-block; font-size: .72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; margin-left: 6px; vertical-align: 1px; }
+.badge.good { color: #6fcf8a; } .badge.warn { color: #e3b45a; } .badge.bad { color: #ef7b7b; }
+
+/* ---------- section 2: fonts ---------- */
+.fontgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; align-items: start; }
+.fontcol { display: flex; flex-direction: column; gap: 10px; }
+.fontcol h3 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font-size: 1.02rem; font-weight: 700; }
+.fontcol h3 small { font-weight: 400; font-size: .72rem; color: var(--pg-muted); font-family: "Alegreya Sans", sans-serif; }
+.specimen { padding: 14px 16px; border-radius: 10px; background: var(--rc-bg); color: var(--rc-fg); line-height: 1.6; word-break: keep-all; }
+.specimen .s-name { font-family: var(--krt); font-size: 24px; font-weight: 400; line-height: 1.2; margin-bottom: 2px; }
+.specimen .s-tr { font-size: 14px; font-weight: 700; font-style: italic; color: var(--rc-sub); margin-bottom: 8px; }
+.specimen .s-tx { font-size: 15.5px; }
+.specimen .s-tx p { margin: 0 0 .2em; }
+.specimen .s-tx .ico { color: var(--rc-fg); }
+.specimen .s-fl { font-style: italic; font-size: 12px; line-height: 1.5; color: var(--rc-sub); margin-top: 8px; }
+.title-strip { display: flex; flex-direction: column; gap: 4px; margin: 0 0 16px; }
+.ts-row { all: unset; cursor: pointer; display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 8px; border: 1px solid transparent; }
+.ts-row:hover { background: rgba(255,255,255,.04); }
+.ts-row.on { border-color: var(--pg-accent); background: rgba(201,165,74,.08); }
+.ts-lbl { font-size: .8rem; color: var(--pg-muted); }
+.ts-names { font-size: 1.45rem; line-height: 1.3; color: var(--pg-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+table.ft { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 16px; }
+.ft th, .ft td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--pg-border); vertical-align: top; }
+.ft th { color: var(--pg-muted); font-weight: 500; }
+.ft td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ft td.miss { font-size: .78rem; color: var(--pg-muted); word-break: break-all; }
+
+/* ---------- section 3: gallery ---------- */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.gcell { display: flex; flex-direction: column; gap: 6px; }
+.gcell .cap { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--pg-muted); }
+.gcell .se, .gcell .img-face { max-width: 330px; }
+
+/* ---------- section 4: picker ---------- */
+.picker { background: rgba(24,31,35,.96); color: #eee8d8; border-radius: 12px; border: 1px solid #2f3a40; padding: 12px; }
+.pk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.pk-head h3 { margin: 0; font-family: "Teutonic", "Noto Serif KR", serif; font-weight: normal; font-size: 1.25rem; color: #e8d6a3; }
+.pk-head .prompt { font-size: .85rem; color: #b7b19f; }
+.pk-head .count { margin-left: auto; font-size: .8rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.pk-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.pk-tools input[type=search] { flex: 1 1 220px; min-width: 0; background: #11171a; color: #eee8d8; border: 1px solid #39454c; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: .9rem; }
+.pk-tools select { background: #11171a; color: #eee8d8; border: 1px solid #39454c; border-radius: 8px; padding: 6px 8px; font: inherit; font-size: .85rem; }
+.classbtns { display: inline-flex; gap: 3px; }
+.classbtns button { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 7px; font-size: 1.15rem; border: 1px solid #39454c; }
+.classbtns button[aria-pressed="true"] { background: #e8d6a3; color: #1b1608 !important; }
+.vbtns .seg button { font-size: .78rem; padding: 5px 9px; }
+.pk-main { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 12px; }
+@media (max-width: 880px) { .pk-main { grid-template-columns: 1fr; } }
+.pk-results { max-height: 680px; overflow: auto; padding: 3px; border-radius: 8px; }
+.pk-detail { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 8px; }
+.pk-detail .actions { display: flex; gap: 8px; }
+.btn { all: unset; cursor: pointer; text-align: center; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: .9rem; font-family: "Alegreya Sans", "Noto Sans KR", sans-serif; }
+.btn.primary { flex: 1; background: #c9a54a; color: #1b1608; }
+.btn.ghost { border: 1px solid #4a565d; color: #e9e2cf; }
+.empty { padding: 40px 10px; text-align: center; color: #9aa1a6; }
+.sel { outline: 3px solid #e8d6a3; outline-offset: 2px; }
+
+.g-img, .g-se { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+.g-se { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.g-img button, .g-se button { all: unset; cursor: pointer; border-radius: 9px; position: relative; display: block; }
+.g-img img { width: 100%; display: block; aspect-ratio: .716; object-fit: cover; border-radius: 9px; }
+
+.g-hyb { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.g-hyb button { all: unset; cursor: pointer; position: relative; border-radius: 10px; overflow: hidden; background: #000; }
+.g-hyb img { width: 100%; display: block; aspect-ratio: .716; object-fit: cover; }
+.g-hyb .rib { position: absolute; inset: auto 0 0 0; padding: 26px 9px 8px; background: linear-gradient(transparent, rgba(8,10,12,.93) 42%); font-family: var(--cf); }
+.g-hyb .rib b { font-family: var(--hf); font-weight: var(--hw); display: block; font-size: 1rem; line-height: 1.15; color: #fff; }
+.g-hyb .rib span { display: block; font-size: .74rem; color: #c9c2ae; }
+.g-hyb .tx { position: absolute; inset: 0; padding: 10px; background: rgba(10,13,15,.94); font: 12.5px/1.45 var(--cf); color: #ece6d6; opacity: 0; transition: opacity .15s; overflow: hidden; word-break: keep-all; }
+.g-hyb .tx p { margin: 0 0 4px; }
+.g-hyb button:hover .tx, .g-hyb button:focus-visible .tx { opacity: 1; }
+.g-hyb .tx b.n { display: block; color: #e8d6a3; margin-bottom: 4px; font-size: 1.05em; }
+
+.g-rt { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; }
+.rt { all: unset; cursor: pointer; display: flex; flex-direction: column; background: var(--rc-bg); color: var(--rc-fg); border-radius: 11px;
+  border: 2px solid var(--fac); overflow: hidden; height: 276px; font-family: var(--cf); }
+.rt .th { display: flex; align-items: center; gap: 8px; padding: 7px 9px; color: #fff; min-height: 48px; background-color: var(--fac);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18'%3E%3Cpath d='M0 0L30 18M30 0L0 18' stroke='%23fff' stroke-opacity='.13' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"); }
+.rt .th .cb { --cb-size: 34px; }
+.rc-head .cb { --cb-size: 46px; margin-left: -4px; }
+.cb-sheet { margin-top: 14px; display: grid; gap: 10px; }
+.cb-sheet .row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 10px; }
+.cb-sheet .row.dark { background: #232f36; }
+.cb-sheet .row.inv { background-color: var(--fac); }
+.cb-sheet .row small { width: 64px; color: #cfc8b4; font-size: .74rem; }
+.cb-sheet .row.inv small { color: #fff; }
+.rt .th .nm { flex: 1; min-width: 0; font-family: var(--hf); font-weight: var(--hw); font-size: 1rem; line-height: 1.12; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+.rt .th .nm small { display: block; font-family: var(--cf); font-weight: 400; font-size: .74rem; opacity: .92; }
+.rt .th .lvl { display: inline-flex; gap: 2px; margin-left: 5px; vertical-align: .15em; }
+.rt .th .lvl i { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.rt .band { position: relative; height: 80px; overflow: hidden; background: #000; flex: none; }
+.rt .band img { position: absolute; max-width: none; }
+.rt .band .commit { position: absolute; left: 6px; bottom: 5px; background: var(--rc-bg); border-radius: 6px; padding: 1px 5px; font-size: 1.05rem; display: inline-flex; gap: 2px; }
+.rt .band .slotb { position: absolute; right: 6px; bottom: 5px; width: 24px; height: 24px; border-radius: 6px; background: var(--rc-bg); display: grid; place-items: center; }
+.rt .band .slotb img { position: static; width: 17px; height: 17px; filter: brightness(.25); }
+body.cards-dark .rt .band .slotb img { filter: invert(.85); }
+.rt .meta { padding: 7px 10px 0; font-size: .8rem; line-height: 1.3; font-family: var(--sf); }
+.rt .meta i { font-style: italic; font-weight: 700; }
+.rt .tx { padding: 4px 10px 8px; font-size: .82rem; line-height: 1.42; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; word-break: keep-all; }
+.rt .tx p { margin: 0; display: inline; }
+.rt .tx p + p::before { content: " · "; color: var(--rc-sub); }
+
+.g-list { display: flex; flex-direction: column; }
+.g-list .grp { padding: 7px 12px; margin-top: 6px; background: #3b464d; color: #e9e2cf; font-family: var(--cf); font-size: 1.02rem; }
+.lrow { all: unset; cursor: pointer; display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #2c363c; }
+.lrow:hover { background: rgba(255,255,255,.04); }
+.lrow.sel { outline: 0; background: rgba(232,214,163,.12); box-shadow: inset 3px 0 0 #e8d6a3; }
+.lrow .cb { --cb-size: 40px; }
+.lrow .ln { font-family: var(--hf); font-size: 1.15rem; color: color-mix(in srgb, var(--fac) 65%, white); line-height: 1.15; }
+.lrow .ls { display: flex; gap: 8px; align-items: center; color: #b4ad9b; font-size: .8rem; margin-top: 3px; font-family: var(--sf); }
+.lrow .ls .commit { font-size: 1rem; display: inline-flex; gap: 2px; }
+.lrow .lr { color: #8e958f; font-size: .78rem; text-align: right; font-family: "Alegreya", serif; }
+
+/* ---------- section 5: coverage ---------- */
+table.cov { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.cov th, .cov td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--pg-border); }
+.cov th { color: var(--pg-muted); font-weight: 500; }
+.bar { position: relative; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--pg-fg) 12%, transparent); min-width: 70px; }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--pg-accent); }
+.bar.img i { background: #5d9be0; }
+.num { font-variant-numeric: tabular-nums; color: var(--pg-muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<script>
+const DATA = %%CARD_DATA%%;
+const COVERAGE = %%COVERAGE%%;
+const IMAGES = %%IMAGES%%;
+const SE = %%SE%%;
+const FONT_STATS = %%FONT_STATS%%;
+const KR_CHAR_COUNT = %%KR_CHAR_COUNT%%;
+const HAS_SE = Object.keys(SE).length > 0;
+const AC = %%AC%%;
+const ENC_SVG = %%ENC_SVG%%; // encounter_code -> transparent SVG symbol (ArkhamCards IcoMoon paths)
+const TOKEN_SVG = %%TOKEN_SVG%%; // chaos token -> SVG
+const FRAME_FIT = %%FRAME_FIT%%; // tools/framefit.py: faces {key: [sx, ox, sy, oy]} (scan = s*frame + o), color {frame: 3x[gain, bias]}
+let FIT_GEO = null; // geometry of the face being drawn (set by seFace)
+const PLATES = %%PLATES%%;
+const FRAMES = %%FRAMES%%; // frames.json: per-code overrides for what the JSON cannot tell ('skip' = do not composite)
+const IMG_SWAP = %%IMG_SWAP%%; // image_swaps.json: linked pairs whose arkham.build scans are named the other way round
+const IMG_EXT = %%IMG_EXT%%; // code -> '.png' etc. when a local scan is not .webp
+const IMG_LOCAL = %%IMG_LOCAL%%; // '' = CDN avif; else a relative folder of arkham.build scans (img/ -> ~/arkham-card-images) // code -> clean plate (English text inpainted away), for frameless types
+const HAS_AC = Object.keys(AC).length > 0;
+
+if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) document.body.classList.add('standalone');
+
+const LANGS = { ko: '한국어', en: 'English', fr: 'Français', de: 'Deutsch', ru: 'Русский', 'zh-cn': '简体中文' };
+const IMG_ROOT = { fr: 'fr', es: 'es', it: 'ita', zh: 'zh' };
+const ASSET = 'https://assets.arkhamhorror.app/img/arkham/';
+const LBL = {
+  ko: { shroud: '장막', clues: '단서', victory: '승점', doom: '파멸', back: '뒷면', cost: '비용', xp: '경험치', icons: '테스트 아이콘', fight: '전투', health: '체력', evade: '회피', damage: '피해', horror: '공포', original: '원본 이미지', rendered: '렌더 카드', faq: 'FAQ' },
+  en: { shroud: 'Shroud', clues: 'Clues', victory: 'Victory', doom: 'Doom', back: 'Back', cost: 'Cost', xp: 'XP', icons: 'Test Icons', fight: 'Fight', health: 'Health', evade: 'Evade', damage: 'Damage', horror: 'Horror', original: 'Original image', rendered: 'Rendered card', faq: 'FAQ' },
+  fr: { shroud: 'Voile', clues: 'Indices', victory: 'Victoire', doom: 'Fatalité', back: 'Verso', cost: 'Coût', xp: 'XP', icons: 'Icônes de test', fight: 'Combat', health: 'Vie', evade: 'Esquive', damage: 'Dégâts', horror: 'Horreur', original: 'Image originale', rendered: 'Carte rendue', faq: 'FAQ' },
+  de: { shroud: 'Schleier', clues: 'Hinweise', victory: 'Sieg', doom: 'Verderben', back: 'Rückseite', cost: 'Kosten', xp: 'EP', icons: 'Testsymbole', fight: 'Kampf', health: 'Ausdauer', evade: 'Entkommen', damage: 'Schaden', horror: 'Horror', original: 'Originalbild', rendered: 'Gerenderte Karte', faq: 'FAQ' },
+  ru: { shroud: 'Завеса', clues: 'Улики', victory: 'Победа', doom: 'Рок', back: 'Оборот', cost: 'Стоимость', xp: 'Опыт', icons: 'Значки проверки', fight: 'Бой', health: 'Здоровье', evade: 'Уклонение', damage: 'Урон', horror: 'Ужас', original: 'Исходное изображение', rendered: 'Отрисовка', faq: 'FAQ' },
+  'zh-cn': { shroud: '帷幕', clues: '线索', victory: '胜利', doom: '毁灭', back: '背面', cost: '费用', xp: '经验', icons: '检定图标', fight: '战斗', health: '生命', evade: '躲避', damage: '伤害', horror: '恐惧', original: '原始图片', rendered: '渲染卡牌', faq: 'FAQ' },
+};
+
+const TITLE_FONTS = [...FONT_STATS].sort((a, b) => (b.role === 'title') - (a.role === 'title')).map((f) => [f.key, f.label]);
+const BODY_FONTS = FONT_STATS.filter((f) => f.role === 'body');
+const fontKey = (k) => FONT_STATS.some((f) => f.key === k) ? k : '';
+const krStack = (key) => `"KR ${key}", "Noto Serif KR", serif`;
+
+const state = {
+  lang: 'ko',
+  krTitle: fontKey('%%TITLE_FONT%%') || TITLE_FONTS[0]?.[0] || '',
+  krBody: fontKey('NotoSerifKR') || BODY_FONTS[0]?.key || '',
+  cardsDark: false,
+  display: 'auto',
+  compare: '01016',
+  pkView: HAS_SE ? 'se' : 'render',
+  pkQuery: '',
+  pkClass: '',
+  pkType: '',
+  pkSelected: '01047',
+  pkFace: 'render',
+  galleryFaces: {},
+};
+
+const ICON_KEYS = new Set(['action','fast','free','reaction','willpower','intellect','combat','agility','wild','guardian','seeker','rogue','mystic','survivor','neutral','elder_sign','auto_fail','skull','cultist','tablet','elder_thing','curse','bless','per_investigator','frost']);
+const ico = (k) => `<span class="ico ico-${k}" aria-hidden="true"></span>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// The Drowned City runes: ArkhamDB writes them as [tdc_rune_x] (also in names); glyph = ArkhamSlim U+E900 + letter
+const runes = (s) => s.replace(/\[tdc_rune_([A-Za-z])\]|\{rune([A-Z])\}/g, (m, a, b) => `<span class="rune">&#x${(0xe900 + (a || b).toUpperCase().charCodeAt(0) - 65).toString(16)};</span>`);
+const icons = (s) => runes((s || '').replace(/\[([a-z_]+)\]/g, (m, k) => ICON_KEYS.has(k) ? ico(k) : ENC_SVG['icon:' + k] ? `<span class="ico svg">${ENC_SVG['icon:' + k]}</span>` : m));
+const TRAIT_MAP = %%TRAIT_MAP%%; // English trait -> translated, from the card JSON (build.py)
+const fmt = (t) => !t ? '' : icons(t.replace(/\[\[(.+?)\]\]/g, (m, x) => `<b><i>${/[A-Za-z]/.test(x) ? TRAIT_MAP[x.toLowerCase()] || x : x}</i></b>`)).split('\n').map((p) => `<p>${p}</p>`).join('');
+const plain = (t) => (t || '').replace(/<[^>]+>/g, ' ').replace(/\[\[|\]\]/g, '');
+const L = () => LBL[state.lang] || LBL.en;
+
+const card = (code) => DATA[state.lang][code] || DATA.en[code];
+const enCard = (code) => DATA.en[code];
+const hasLocalImage = (lang) => lang in IMG_ROOT;
+const imgFile = (code) => { const k = IMG_SWAP[code] || code; return `${k}${IMG_EXT[k] || '.webp'}`; };
+// keys print as <n>a/<n>b but the CDN stores the a side as <n>
+const imgUrl = (code, lang) => IMG_LOCAL && !lang ? `${IMG_LOCAL}${imgFile(code)}` : `${ASSET}${lang && IMG_ROOT[lang] ? IMG_ROOT[lang] + '/' : ''}cards/${code.replace(/^(\d+)a$/, '$1')}.avif`;
+const SIDEWAYS = new Set(['investigator', 'agenda', 'act']);
+const facOf = (c) => c.faction_code || 'neutral';
+const costText = (c) => c.cost == null ? (c.type_code === 'skill' ? '' : '–') : c.cost === -2 ? 'X' : String(c.cost);
+const perInv = (on) => on ? ico('per_investigator') : '';
+let cbSeq = 0;
+const CB_PIP_ANGLES = [135, 113, 91, 69, 47];
+/* ArkhamCards draws this from two icon-font glyphs (level_N + cost font); here it is one inline SVG.
+   xp == null → no ring (encounter/investigator); 0 → ring, no pips; 1–5 → pips on the lower-left arc. */
+function costBadge(c, { inv = false } = {}) {
+  const cost = costText(c);
+  const inner = c.type_code === 'skill' || cost === '' ? ico(facOf(c)) : `<b${cost.length > 1 ? ' class="wide"' : ''}>${cost}</b>`;
+  const label = `${c.faction_name || ''}${c.type_code === 'skill' ? '' : ` · 비용 ${cost}`}${c.xp == null ? '' : ` · 레벨 ${c.xp}`}`;
+  if (HAS_AC) {
+    // Same stacking as ArkhamCards' CardCostIcon: on a plain background the filled level_N glyph in the
+    // class colour with dark digits; on a class-coloured header the inverted_level_N outline in white.
+    const lvl = c.xp == null ? 'none' : String(Math.min(5, c.xp));
+    const glyph = `&#x${AC[(inv ? 'inverted_' : '') + 'level_' + lvl]};`;
+    return `<span class="cb ac${inv ? ' inv' : ''}" role="img" aria-label="${esc(label)}"><i class="g" aria-hidden="true">${glyph}</i>${inner}</span>`;
+  }
+  const id = `cbm${++cbSeq}`;
+  const lvl = c.xp == null ? null : Math.min(5, c.xp);
+  const pips = lvl ? CB_PIP_ANGLES.slice(0, lvl).map((a) => {
+    const r = a * Math.PI / 180;
+    return [20 + 17.6 * Math.cos(r), 21.2 + 17.6 * Math.sin(r)].map((v) => v.toFixed(2));
+  }) : [];
+  const ring = lvl == null ? '' : `<mask id="${id}"><rect width="40" height="40" fill="#fff"/><circle cx="20" cy="19.4" r="16.9" fill="#000"/>${pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.7" fill="#000"/>`).join('')}</mask>
+    <circle class="r" cx="20" cy="21.2" r="17.6" mask="url(#${id})"/>`;
+  const svg = `<svg viewBox="0 0 40 40" aria-hidden="true">${ring}<circle class="d" cx="20" cy="19.4" r="15"/>${pips.map(([x, y]) => `<circle class="p" cx="${x}" cy="${y}" r="2.35"/>`).join('')}</svg>`;
+  return `<span class="cb${inv ? ' inv' : ''}" role="img" aria-label="${esc(label)}">${svg}${inner}</span>`;
+}
+const lvlDots = (n) => n ? `<span class="lvl" title="${n} XP">${'<i></i>'.repeat(n)}</span>` : '';
+const BRUSH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 3.3a1 1 0 0 0-1.4 0l-9.6 9.6 1.4 1.4 9.6-9.6a1 1 0 0 0 0-1.4zM8.6 14.1c-1.9 0-3.4 1.5-3.4 3.4 0 1.2-1 2.2-2.2 2.2.9 1.2 2.4 2 4 2 2.8 0 5-2.2 5-5 0-1.4-1.1-2.6-2.5-2.6z"/></svg>';
+
+const CROP = {
+  investigator: { cx: .27, cy: .52, fw: .36 },
+  asset:        { cx: .53, cy: .33, fw: .72 },
+  event:        { cx: .50, cy: .28, fw: .78 },
+  skill:        { cx: .55, cy: .31, fw: .70 },
+  enemy:        { cx: .50, cy: .80, fw: .80 },
+  treachery:    { cx: .50, cy: .29, fw: .78 },
+  location:     { cx: .50, cy: .29, fw: .72 },
+  agenda:       { cx: .26, cy: .52, fw: .42 },
+};
+function cropImg(code, type, w, h, widen = 1) {
+  const c = CROP[type] || CROP.asset;
+  const aspect = SIDEWAYS.has(type) ? 1 / 0.716 : 0.716;
+  const fw = Math.min(1, c.fw * widen);
+  const iw = w / fw, ih = iw / aspect;
+  let left = w / 2 - c.cx * iw, top = h / 2 - c.cy * ih;
+  left = Math.min(0, Math.max(w - iw, left));
+  top = Math.min(0, Math.max(h - ih, top));
+  return `<img alt="" loading="lazy" src="${imgUrl(code)}" style="width:${iw.toFixed(1)}px;height:${ih.toFixed(1)}px;left:${left.toFixed(1)}px;top:${top.toFixed(1)}px">`;
+}
+
+const SLOT_IMG = { Hand: 'slot_hand', 'Hand x2': 'slot_double-hand', Arcane: 'slot_arcane', Accessory: 'slot_accessory', Body: 'slot_body', Ally: 'slot_ally', Tarot: 'slot_tarot' };
+const slotImg = (c) => {
+  const key = SLOT_IMG[(c.real_slot || '').split('.')[0].trim()];
+  return key ? `<img alt="" src="data:image/png;base64,${IMAGES[key]}">` : '';
+};
+const SKILLS = [['willpower', 'W'], ['intellect', 'I'], ['combat', 'C'], ['agility', 'A'], ['wild', 'D']];
+const commitList = (c) => SKILLS.flatMap(([k, s]) => Array(c['skill_' + k] || 0).fill([k, s]));
+const commitIcons = (c) => {
+  const list = commitList(c);
+  return list.length ? `<span class="commit">${list.map(([k]) => ico(k)).join('')}</span>` : '';
+};
+
+/* ---------------- ArkhamCards-style card ---------------- */
+function renderCard(code, { face = 'front', artSize = 124, bar = false, barKey = '' } = {}) {
+  const c = card(code);
+  const fac = facOf(c);
+  const back = face === 'back';
+  const t = c.type_code;
+  const isPlayer = ['asset', 'event', 'skill'].includes(t);
+  const name = back && c.back_name ? c.back_name : c.name;
+  const l = L();
+
+  const badge = isPlayer && !back ? costBadge(c, { inv: true }) : '';
+  const head = `<header class="rc-head">${badge}<div class="title">
+      <p class="name">${esc(name)}${c.is_unique ? '<span class="uniq">✷</span>' : ''}${badge ? '' : lvlDots(c.xp)}</p>
+      ${c.subname ? `<p class="sub">${esc(c.subname)}</p>` : ''}
+    </div>${fac !== 'mythos' ? `<span class="facglyph">${ico(fac)}</span>` : ''}</header>`;
+
+  let main = '';
+  if (back) {
+    main += `<p class="rc-line"><b>${esc(c.type_name)}</b> · ${l.back}</p>`;
+  } else if (t === 'investigator') {
+    if (c.traits) main += `<p class="rc-traits">${esc(c.traits)}</p>`;
+    main += `<div class="skills">${['willpower', 'intellect', 'combat', 'agility'].map((k) => `<span class="sk">${c['skill_' + k]}${ico(k)}</span>`).join('')}</div>`;
+  } else {
+    const slot = c.slot ? ` ${esc(c.slot)}.${slotImg(c)}` : '';
+    main += `<p class="rc-line"><b>${esc(c.type_name)}</b>.${slot}${c.encounter_name ? ` <span style="color:var(--rc-sub)">${esc(c.encounter_name)}</span>` : ''}</p>`;
+    if (c.traits) main += `<p class="rc-traits">${esc(c.traits)}</p>`;
+    if (isPlayer) {
+      const kv = [];
+      if (t !== 'skill') kv.push(`${l.cost}: <b>${costText(c)}</b>`);
+      if (c.xp != null) kv.push(`${l.xp}: <b>${c.xp}</b>`);
+      if (kv.length) main += `<p class="rc-kv">${kv.join(' · ')}</p>`;
+      const ci = commitIcons(c);
+      if (ci) main += `<div class="icons-row">${l.icons} ${ci}</div>`;
+    }
+    if (t === 'enemy') {
+      main += `<div class="skills">
+        <span class="sk"><small>${l.fight}</small>${c.enemy_fight ?? '–'}</span>
+        <span class="sk"><small>${l.health}</small>${c.health ?? '–'}${perInv(c.health_per_investigator)}</span>
+        <span class="sk"><small>${l.evade}</small>${c.enemy_evade ?? '–'}</span></div>
+        <p class="rc-kv">${l.damage}: <b>${c.enemy_damage || 0}</b> · ${l.horror}: <b>${c.enemy_horror || 0}</b>${c.victory ? ` · ${l.victory}: <b>${c.victory}</b>` : ''}</p>`;
+    }
+    if (t === 'location') {
+      main += `<div class="skills"><span class="sk"><small>${l.shroud}</small>${c.shroud ?? '–'}</span><span class="sk"><small>${l.clues}</small>${c.clues ?? '–'}${perInv(!c.clues_fixed && c.clues)}</span></div>
+        ${c.victory ? `<p class="rc-kv">${l.victory}: <b>${c.victory}</b></p>` : ''}`;
+    }
+    if (t === 'agenda' && c.doom) main += `<p class="rc-kv">${l.doom}: <b>${c.doom}</b></p>`;
+  }
+  if (!back && ((c.health != null && t !== 'enemy' && t !== 'location') || c.sanity != null)) {
+    main += `<div class="hs">${c.health != null ? `<span style="background-image:url(data:image/png;base64,${IMAGES.health})">${c.health}</span>` : ''}${c.sanity != null ? `<span style="background-image:url(data:image/png;base64,${IMAGES.sanity})">${c.sanity}</span>` : ''}</div>`;
+  }
+  const ah = t === 'investigator' ? Math.round(artSize * 1.0) : Math.round(artSize * 0.86);
+  const art = back ? '' : `<div class="portrait" style="width:${artSize}px;height:${ah}px">${cropImg(code, t, artSize, ah)}</div>`;
+  const text = back ? c.back_text : c.text;
+  const flavor = back ? c.back_flavor : c.flavor;
+  return `<article class="rc fac-${fac} lang-${state.lang}">
+    ${head}
+    <div class="rc-body${art ? '' : ' noart'}"><div>${main}</div>${art}</div>
+    ${text ? `<div class="rc-text">${fmt(text)}</div>` : ''}
+    ${flavor ? `<p class="rc-flavor">${icons(flavor)}</p>` : ''}
+    <footer class="rc-foot"><span>${BRUSH}${esc(c.illustrator || '—')}</span><span>${esc(c.encounter_name || c.pack_name || '')} ${c.position ?? ''}</span></footer>
+    ${bar ? `<div class="rc-bar"><button type="button" ${barKey}><span class="q">▣</span>${l.original}</button><button type="button"><span class="q">?</span>${l.faq}</button></div>` : ''}
+  </article>`;
+}
+
+function imageFace(code, { back = false } = {}) {
+  const art = code + (back ? 'b' : '');
+  return `<div class="img-face"><img alt="" loading="lazy" src="${imgUrl(art, state.lang)}" onerror="this.onerror=null;this.src='${imgUrl(art)}'"></div>`;
+}
+
+/* ---------------- Strange Eons-style composite face ---------------- */
+const SE_F = { guardian: 'G', seeker: 'K', rogue: 'R', mystic: 'M', survivor: 'V', neutral: 'N' };
+// subtitle ribbons: plugin regions, re-centred per class on the ribbon itself (G/V/D sat 1-2px low)
+const SUBTITLE_TEXT = { G: [68, 41.1, 238, 22], K: [68, 41, 238, 22], R: [68, 41, 238, 22], M: [68, 42, 238, 22], V: [68, 42.8, 238, 22], N: [69, 40.5, 238, 22], D: [68, 41.1, 238, 22], W: [68, 42, 238, 22] };
+/* Per-frame vertical nudges (px, + = down) for frames whose band/tab sits off the shared region.
+   Measured 2026-12-08 on every frame the card data uses: a fixed reference string per box, its ink
+   centre against the band interior found on the text-free render, compared with the frame's siblings. */
+const FRAME_NUDGE = {
+  'Asset-N': { name: -1.5, label: -0.8 }, 'Asset-NS': { name: -1.8, label: -0.8 }, 'Asset-D': { name: -1.5 }, 'Asset-DS': { name: -1.8 },
+  'Skill-G': { name: -1.2 }, 'Skill-N': { name: -1.2, label: -1.0 }, 'Skill-R': { name: 2 }, 'Skill-V': { name: -0.8 },
+  'Event-M': { label: -0.6 }, 'Event-N': { label: -0.6 },
+  'Investigator-K': { name: 1 }, 'Investigator-M': { name: -0.8 }, 'Investigator-V': { sub: 1 },
+  'InvestigatorBack-R': { name: -1.3 }, 'InvestigatorBack-V': { name: -1 }, 'InvestigatorBack-K': { sub: -1 },
+  'plate:enemy_location': { label: 1.5 },
+};
+const nudge = (r, frame, box) => { const d = FRAME_NUDGE[frame]?.[box]; return d ? [r[0], r[1] + d, ...r.slice(2)] : r; };
+/* Regions from the plugin's settings/faces/*.settings, in the 375x525 trimmed
+   card (the 411x561 template carries 18px of bleed on every side). */
+const SE_LAYOUT = {
+  // y positions checked against the vector card examples in the official Korean revised rulebook (p.3):
+  // first-line / title glyph centres there, minus ours, measured on the same cards (01016, 01022, 01025)
+  asset: { tpl: 'Asset', circle: [8, 7, 60, 58], label: [20, 62, 38, 14], name: [64, 14, 238, 29, 'center'], body: [20, 317, 336, 131] }, // text boxes: first line / left edge matched to the scans (work/textdelta.py)
+  event: { tpl: 'Event', circle: [10, 5, 58, 58], label: [21, 62, 36, 14], name: [40, 299.5, 297, 29, 'center'], body: [25, 334, 329, 152] }, // the widest the parchment gets (x 20-354) ; shapeFloats narrow it to the frame's jar shape; down to y 486, where printed text still runs in the narrowed bottom (10105)
+  skill: { tpl: 'Skill', circle: [9, 8, 58, 58], label: [21, 62, 38, 14], name: [73, 14, 294, 29, 'left'], body: [48, 348, 298, 146] }, // official lines run x 48.5-345.6
+};
+const SLOT_SE = { Hand: '1 Hand', 'Hand x2': '2 Hands', Arcane: '1 Arcane', 'Arcane x2': '2 Arcane' };
+const PLAYER = new Set(['asset', 'event', 'skill']);
+const SE_TYPES = new Set([...PLAYER, 'investigator', 'enemy', 'treachery', 'location', 'act', 'agenda', 'story', 'scenario', 'key', 'enemy_location']);
+// frame letter: W = weakness (black and white), D = multiclass (gold), else the class
+const playerF = (c) => c.subtype_code ? 'W' : c.faction2_code ? 'D' : SE_F[facOf(c)];
+const canComposite = (code) => {
+  const c = card(code);
+  if (!HAS_SE || !SE_TYPES.has(c.type_code) || FRAMES[code] === 'skip') return false;
+  if (c.type_code === 'investigator') return !!SE_F[facOf(c)];
+  if (c.type_code === 'key' || c.type_code === 'enemy_location') return !!PLATES[code]; // no SE frame: needs a clean plate
+  if (PLAYER.has(c.type_code)) return !!playerF(c) && !(c.type_code === 'skill' && playerF(c) === 'D'); // the plugin has no multiclass skill frame
+  return true;
+};
+// encounter-set symbol: vector, on the frame's own socket; the printed patch only when no SVG is known
+const encIcon = (c, r, src, opt = {}) => ENC_SVG[c.encounter_code]
+  ? `<div class="se-enc" style="${box(r)}">${ENC_SVG[c.encounter_code]}</div>` : win(src, grow(r, 4), { ...opt, round: true });
+const grow = (r, d) => [r[0] - d, r[1] - d, r[2] + 2 * d, r[3] + 2 * d];
+const box = (r) => `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
+const ov = (k, r) => SE[k] ? `<img alt="" src="${SE[k]}" style="${box(r)}">` : '';
+/* A patch of the printed card shown through the frame: the encounter-set symbol, stat numbers,
+   damage/horror pips, location symbols, the footer -- printed graphics we have no other source for.
+   The original sits at the same 0,0 origin as the text, so a patch is the same rectangle of it. */
+// The SE frames run ~1.2% shorter than the printed card: measured on 6 originals (location, enemy,
+// treachery, asset; both 423x600 and 750x1050 scans) the print sits at y*1.012-0.6 under the
+// template's y. Windows map through that so cut-outs (connection symbols, stats) land in the
+// template's sockets instead of drifting 4-5px low near the bottom.
+// arkham.build scans: same ~1.1% stretch but ~2px higher (y_o = 1.011*y - 2.0; 01129/02073/01160/01167/01016)
+const PRINT_FIT = IMG_LOCAL ? { sy: 1 / 1.011, oy: 2.0 / 1.011 } : { sy: 1 / 1.012, oy: 0.6 / 1.012 };
+// a fitted face maps the scan into frame space: x_frame = (x_scan - o) / s
+const fitOf = (W, H) => FIT_GEO ? { sx: 1 / FIT_GEO[0], ox: -FIT_GEO[1] / FIT_GEO[0], sy: 1 / FIT_GEO[2], oy: -FIT_GEO[3] / FIT_GEO[2] }
+  : H > W ? { sx: 1, ox: 0, ...PRINT_FIT } : { sx: 1, ox: 0, sy: 1, oy: 0 };
+const win = (src, r, { W = 375, H = 525, round = false, mask = '', fit = true } = {}) => { // background image: same URL as .se-base, already loaded
+  const f = fit ? fitOf(W, H) : { sx: 1, ox: 0, sy: 1, oy: 0 }; // footer sits on the card edge, outside the frame: no fit
+  return `<div class="se-win${round ? ' rd' : ''}" style="${box(r)};background-image:url('${src}');background-size:${(W * f.sx).toFixed(2)}px ${(H * f.sy).toFixed(2)}px;background-position:${(f.ox - r[0]).toFixed(2)}px ${(f.oy - r[1]).toFixed(2)}px${mask ? `;-webkit-mask-image:${mask};mask-image:${mask};-webkit-mask-composite:source-in;mask-composite:intersect` : ''}"></div>`;
+};
+const nameBox = (c, r, align = 'center', name = c.name) =>
+  `<div class="se-name" data-fit-line style="${box(r)};justify-content:${align === 'left' ? 'flex-start' : 'center'}"><span>${c.is_unique ? '<i class="u">✷</i>' : ''}${runes(esc(name))}</span></div>`;
+const subBox = (text, r) => text ? `<div class="se-sub" data-fit-line style="${box(r)}"><span>${icons(esc(text))}</span></div>` : ''; // "낮 [day]" (10707a)
+const labelBox = (text, r) => `<div class="se-label" style="${box(r)}">${esc(text)}</div>`;
+/* The text box: traits, rules text, flavour, then victory -- the order the printed card uses. */
+// a face that prints traits keeps their line even when a card has none: the print starts its text one line down (02146)
+const bodyBox = (r, o = {}, { traits, text, flavor, victory, extra = '', vicRight = false, story = '', bar = false, cls = '' } = o) =>
+  `<div class="se-body${cls ? ' ' + cls : ''}" data-fit style="${box(r)}">${extra}${story ? `<div class="st${bar ? ' rule' : ''}">${fmt(story)}</div>` : ''}${traits ? `<p class="ts">${esc(traits)}</p>` : 'traits' in o ? '<p class="ts">&nbsp;</p>' : ''}<div class="tx">${fmt(text)}</div>${flavor ? `<p class="fl">${icons(flavor)}</p>` : ''}${victory ? `<p class="vic${vicRight ? ' r' : ''}">${esc(victory)}</p>` : ''}</div>`;
+/* Bottom-anchored floats (zero-width spacer + cleared step floats) so the last lines of a box follow a
+   curved bottom edge. steps: [[width, fromY], ...] measured from the box's left/right edge, fromY absolute. */
+const arcFloats = (r, steps) => {
+  // a float may not sit higher than any earlier float, so emit both sides' pieces in top-to-bottom order
+  const bottom = r[1] + r[3], sides = ['left', 'right'];
+  let h = sides.map((sd) => `<span class="se-arc" style="float:${sd};width:0;height:${steps[0][1] - r[1]}px"></span>`).join('');
+  steps.forEach(([w, from], i) => { const to = i + 1 < steps.length ? steps[i + 1][1] : bottom;
+    h += sides.map((sd) => `<span class="se-arc" style="float:${sd};clear:${sd};width:${w}px;height:${to - from}px"></span>`).join(''); });
+  return h;
+};
+/* A text box that follows the frame's parchment instead of a rectangle: two floats whose shape-outside polygon is
+   the parchment edge (card px rows [y, left, right]) pulled in by m px; lines get as wide as the frame allows. */
+// The print eases the curve: its lines follow about k of the frame's bulge, kept mL / mR px clear (right a bit more).
+const shapeFloats = (r, edge, { mL = 9, mR = 12, k = 0.6 } = {}) => {
+  const [x, y, w, h] = r, rows = edge.filter(([yy]) => yy >= y - 6 && yy <= y + h + 6);
+  const lmin = Math.min(...rows.map((e) => e[1])), rmax = Math.max(...rows.map((e) => e[2]));
+  const L = rows.map(([yy, l]) => [Math.max(0, lmin + k * (l - lmin) + mL - x), yy - y]), R = rows.map(([yy, , rr]) => [Math.max(0, x + w - (rmax - k * (rmax - rr) - mR)), yy - y]);
+  const wl = Math.max(...L.map((p) => p[0])), wr = Math.max(...R.map((p) => p[0]));
+  const poly = (pts, side, ww) => `polygon(${[side === 'left' ? '0 0' : `${ww}px 0`, ...pts.map(([d, yy]) => `${side === 'left' ? d : ww - d}px ${yy}px`), side === 'left' ? `0 ${h}px` : `${ww}px ${h}px`].join(',')})`;
+  return `<span class="se-arc" style="float:left;width:${wl}px;height:${h}px;shape-outside:${poly(L, 'left', wl)}"></span>`
+       + `<span class="se-arc" style="float:right;width:${wr}px;height:${h}px;shape-outside:${poly(R, 'right', wr)}"></span>`;
+};
+const FRAME_EDGES = %%FRAME_EDGES%%; // build.py text_edges(): parchment edge rows [y, left, right] for event / skill frames
+const victoryText = (c) => c.victory != null ? (state.lang === 'ko' ? `승점 ${c.victory}점.` : `Victory ${c.victory}.`) : ''; // Victory 0 is printed too (10532)
+const footer = (src, W = 375, H = 525) => win(src, H > W ? [0, 505, 375, 20] : [270, 352, 255, 23], { W, H, fit: false });
+const SE_KEY = new Map(Object.entries(SE).map(([k, v]) => [v, k]));
+const fitFace = (h, land) => {
+  if (FIT_GEO) { const [W, H] = land ? [525, 375] : [375, 525], f = fitOf(W, H);
+    h = h.replace(/<img class="se-base( land)?"/g, (m) => `${m} style="left:${f.ox.toFixed(2)}px;top:${f.oy.toFixed(2)}px;width:${(W * f.sx).toFixed(2)}px;height:${(H * f.sy).toFixed(2)}px"`); }
+  // tint the frame toward the scan's colour: per channel gain/bias, fitted on the frame's own pixels
+  return h.replace(/<img class="se-tpl( land)?" alt="" src="([^"]+)"( style="[^"]*")?>/, (m, l, src) => {
+    const k = SE_KEY.get(src), c = k && FRAME_FIT.color?.[k];
+    if (!c) return m;
+    const v = c.map(([g, b], i) => [0, 1, 2].map((j) => (j === i ? g : 0)).join(' ') + ` 0 ${b}`).join(' ') + ' 0 0 0 1 0';
+    return `<svg width="0" height="0" style="position:absolute"><filter id="fc-${k}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${v}"/></filter></svg>`
+      + (m.includes(' style="') ? m.replace(' style="', ` style="filter:url(#fc-${k});`) : m.replace('<img', `<img style="filter:url(#fc-${k})"`));
+  });
+};
+const wrapSE = (h, { land = false, font } = {}) =>
+  `<div class="se${land ? ' land' : ''} lang-${state.lang}"${font ? ` style="--kr:${krStack(font).replace(/"/g, '&quot;')}"` : ''}><div class="se-stage">${fitFace(h, land)}</div></div>`;
+
+function playerFace(c, code) {
+  const t = c.type_code;
+  const F = playerF(c), weak = F === 'W';
+  const lay = SE_LAYOUT[t];
+  const hasSub = t === 'asset' && !!c.subname;
+  const xp = Math.min(5, c.xp || 0);
+  const src = imgUrl(code);
+  let h = `<img class="se-base" alt="" loading="lazy" src="${src}">`;
+  h += `<img class="se-tpl" alt="" src="${SE[`${lay.tpl}-${F}${hasSub ? 'S' : ''}`]}">`;
+  h += ov(weak ? 'LevelCircle-W-None' : t === 'skill' ? `LevelCircle-Skill-${xp}` : `LevelCircle-${F}-${xp}`, lay.circle);
+  if (weak) {
+    h += labelBox(c.subtype_name, { asset: [86, 301, 203, 15], event: [86, 333, 203, 15], skill: [86, 346, 203, 15] }[t]); // centred in each frame's band (Skill-W band 342.75-359.75)
+    if (c.subtype_code === 'basicweakness') h += win(src, { asset: [318, 0, 54, 53], event: [162, 247, 54, 53], skill: [312, 3, 54, 53] }[t], { round: true });
+  }
+  if (t === 'asset' && c.encounter_code && (F === 'N' || F === 'W')) // story asset: encounter-set socket top right (AssetStory frame)
+    h += win(src, [316, 1, 55, 55], { round: true });
+  if (F === 'D') { // class symbols, from the print
+    const n = c.faction3_code ? 3 : 2;
+    const xs = t === 'asset' ? [229, 274, 319].slice(3 - n) : n === 2 ? [144, 187] : [123, 166, 209];
+    xs.forEach((x) => { h += win(src, t === 'asset' ? [x, 2, 52, 52] : [x, 256, 49, 49], { round: true }); });
+  }
+  if (t !== 'skill') h += `<div class="se-cost" style="${box([18, t === 'asset' ? 14 : 11, 40, 38])}">${costText(c)}</div>`; // asset disc ~3px lower than event's
+  const frame = `${lay.tpl}-${F}${hasSub ? 'S' : ''}`;
+  h += labelBox(c.type_name, nudge(lay.label, frame, 'label')).replace('se-label', `se-label pl${weak ? ' w' : F === 'D' ? ' d' : ''}`); // W tab ~1.2px higher; D (gold) tab smaller
+  // per frame: multiclass asset clears the class symbols; W name bands sit ~1px lower; event G..N/W band 303.5-326 vs D 303-324
+  const nm = F === 'D' && t === 'asset' ? [76, 14, 196, 29] : [...lay.name];
+  if (weak && t !== 'event') nm[1] += 1;
+  if (t === 'event' && F !== 'D') nm[1] += 1.5;
+  h += nameBox(c, nudge(nm, frame, 'name'), lay.name[4]);
+  if (hasSub) h += subBox(c.subname, SUBTITLE_TEXT[F]);
+  commitList(c).forEach(([, s], i) => {
+    h += ov(`SkillBox-${F}`, [-18, 80 + 42 * i, 72, 44]) + ov(`SkillIcon-${s}`, [13, 87 + 42 * i, 25, 26]);
+  });
+  const slots = (c.real_slot || '').split('.').map((s) => s.trim()).filter(Boolean).map((s) => SLOT_SE[s] || s);
+  if (slots.length >= 2) h += ov(`Slot-${slots[0]}`, [255, 454, 51, 52]) + ov(`Slot-${slots[1]}`, [309, 454, 51, 52]);
+  else if (slots[0]) h += ov(`Slot-${slots[0]}`, [309, 454, 51, 52]);
+  if (c.health != null) h += ov('StaminaBase', [148, 467, 31, 39]) + `<div class="se-stat hp" style="${box([146, 462, 31, 39])}">${c.health}</div>`;
+  if (c.sanity != null) h += ov('SanityBase', [197, 471, 43, 36]) + `<div class="se-stat san" style="${box([197, 465, 43, 36])}">${c.sanity}</div>`;
+  // W frames: event text ends at y 486, just above the bottom band; the corner scrolls are in the edge rows (shapeFloats)
+  // W frames: the body starts under the 약점 band with the same gap as the other frames (asset band ends 312, skill 359)
+  const body = weak ? { asset: [20, 317.5, 336, 135.5], event: [44, 352, 288, 134], skill: [47, 364, 290, 128] }[t] : lay.body;
+  // events: the first line under the traits clears the box's curved top (first line ~5px in, 02194 / 03189)
+  // events and skills: the text follows the parchment's own outline (jar-shaped events, the skill box's curved sides);
+  // the box spans the widest the parchment gets over its rows, shapeFloats narrow it row by row
+  const edge = (t === 'event' || t === 'skill') && FRAME_EDGES[weak ? `${lay.tpl}-W` : lay.tpl];
+  const er = edge && edge.filter(([y]) => y >= body[1] && y <= body[1] + body[3]);
+  const tb = er && er.length ? [Math.min(...er.map((e) => e[1])), body[1], Math.max(...er.map((e) => e[2])) - Math.min(...er.map((e) => e[1])), body[3]] : body;
+  const umb = er && er.length ? shapeFloats(tb, edge) : '';
+  h += bodyBox(tb, { extra: umb, traits: c.traits, text: c.text, flavor: c.flavor, victory: victoryText(c) });
+  h += footer(src);
+  return h;
+}
+
+function enemyFace(c, code) {
+  const src = imgUrl(code);
+  let h = `<img class="se-base" alt="" loading="lazy" src="${src}">`;
+  const weak = !!c.subtype_code;
+  h += `<img class="se-tpl" alt="" src="${SE[weak ? 'WeaknessEnemy' : c.subname ? 'EnemyST' : 'Enemy']}">`;
+  // fight / health / evade numbers and the encounter symbol, from the print
+  const dy = c.subname || weak ? 10 : 0;
+  h += win(src, [99, 44 + dy, 40, 38], { round: true }) + win(src, [160, 40 + dy, 56, 46], { round: true }) + win(src, [239, 44 + dy, 40, 38], { round: true });
+  h += win(src, weak ? [155, 262, 64, 42] : [171, 270, 32, 32], { round: !weak }); // weakness: the basic-weakness / personal badge
+  for (let i = 1; i <= Math.min(5, c.enemy_damage || 0); i++) h += win(src, [[132, 284], [109, 277], [86, 268], [65, 256], [45, 242]][i - 1].concat([18, 22]).map((v, k) => k < 2 ? v - 2 : v + 2), { round: true });
+  for (let i = 1; i <= Math.min(5, c.enemy_horror || 0); i++) h += win(src, [[221, 284], [244, 277], [267, 268], [288, 255], [308, 241]][i - 1].concat([23, 20]).map((v, k) => k < 2 ? v - 2 : v + 2), { round: true });
+  h += nameBox(c, [62, 5, 252, 27]);
+  h += weak ? labelBox(c.subtype_name, [40, 33.75, 293, 20]) : subBox(c.subname, [40, 32, 293, 20]); // WeaknessEnemy band 33.25-49.25
+  h += labelBox(c.type_name, weak ? [157, 305, 61, 14] : [157, 306.2, 61, 14]); // centred in the tab (303-318)
+  const eb = [20, 103 + dy, 336, 163 - dy]; // first line clear of the top ornament curls, as printed (02295: 'Spawn' line starts x≈50)
+  h += bodyBox(eb, { extra: '<span class="se-arc" style="float:left;width:28px;height:34px"></span><span class="se-arc" style="float:right;width:28px;height:34px"></span>' + arcFloats(eb, [[25, 222], [70, 238]]), traits: c.traits, text: c.text, flavor: c.flavor, victory: victoryText(c) });  // official lines start at x≈20 (구울 사제, rulebook p.3) // frame arc + damage/horror pips (x 45-90 / 286-331 from y≈240)
+  return h + footer(src);
+}
+
+function treacheryFace(c, code) {
+  const src = imgUrl(code);
+  let h = `<img class="se-base" alt="" loading="lazy" src="${src}">`;
+  const weak = !!c.subtype_code;
+  h += `<img class="se-tpl" alt="" src="${SE[weak ? 'WeaknessTreachery' : 'Treachery']}">`;
+  h += win(src, weak ? [156, 243, 66, 41] : [171, 250, 34, 34], { round: !weak });
+  h += nameBox(c, [39, 304.5, 299, 29]);              // centred in the name band (305.5-331)
+  h += labelBox(c.type_name, [137, 286, 104, 14]);   // clear of the tab's top edge (284-296.5)
+  if (weak) h += labelBox(c.subtype_name, [88, 335, 200, 17]);
+  h += bodyBox(weak ? [29, 353.5, 318, 142.5] : [30, 338, 319, 155], /* clear of the bottom ornament */ { traits: c.traits, text: c.text, flavor: c.flavor, victory: victoryText(c) });  // official: x 30.5-348.8
+  return h + footer(src);
+}
+
+function locationFace(c, code, back) {
+  const src = imgUrl(back ? code + 'b' : code);
+  const st = !!c.subname && FRAME_FIT.frame?.[code + (back ? 'b' : '')] !== 'LocationBack'; // unrevealed side printed with the keyhole, no subtitle
+  let h = `<img class="se-base" alt="" loading="lazy" src="${src}">`;
+  h += `<img class="se-tpl" alt="" src="${SE[(back ? 'LocationBack' : 'Location') + (st ? 'ST' : '')]}">`;
+  // location symbol: the scan itself, feathered, so a card printed without one (Hemlock Vale 10558) shows its plain banner
+  h += win(src, [2, -4, 60, 58], { mask: 'radial-gradient(closest-side, #000 75%, transparent)' });
+  h += win(src, [170, 242, 36, 36], { round: true });              // encounter symbol
+  // connection symbols: show the printed band under the frame's arc whole (rings + symbols), so the
+  // template's empty sockets never peek out beside a slightly offset printed ring. The mask is the
+  // arc itself (ellipse fitted to the template's arc line: centre 185,513.6, radii 184x68), so the
+  // English "Victory" just above it stays hidden; the sides fade into the matching hatching.
+  {
+    const r = [12, 440, 351, 65], cx = 185 - r[0], cy = 513.6 - r[1];
+    h += win(src, r, { mask: `radial-gradient(185px 69px at ${cx}px ${cy}px, #000 96%, transparent 100%), linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent)` });
+  }
+  if (!back) h += win(src, [6, 246, 58, 58], { round: true }) + win(src, [310, 246, 58, 58], { round: true }); // shroud, clues
+  h += nameBox(c, [65, 4, 242, 29], 'center', back && c.back_name ? c.back_name : c.name);
+  if (st) h += subBox(c.subname, [95, 36, 191, 21]);
+  h += labelBox(c.type_name, [138, 278.7, 100, 14]); // clear of the tab's top edge (276-289.5)
+  h += back
+    ? bodyBox([21.5, 298, 330.5, 140], { traits: c.traits, text: c.back_text, flavor: c.back_flavor })
+    // umbrella: the first lines under the traits stay clear of the shroud/clue circles, as printed (scan ink:
+    // x 34-336 down to y≈336, then 15-357)
+    : bodyBox([21.5, 298, 330.5, 140], { extra: '<span class="se-arc" style="float:left;width:12px;height:30px"></span><span class="se-arc" style="float:right;width:16px;height:30px"></span>', traits: c.traits, text: c.text, flavor: c.flavor, victory: victoryText(c), vicRight: true });
+  return h + footer(src);
+}
+
+/* Investigator fronts are the printed card with translated text, not a card built from zero: the skill
+   strip and the health/sanity corner stay the scan itself, through feathered holes in the frame
+   (frame px incl. its 18px bleed: skills x>=280 y<62, health+sanity 350-472 x 290-356). */
+const INV_HOLES = (() => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="561" height="411"><filter id="f"><feGaussianBlur stdDeviation="3"/></filter>`
+    + `<path filter="url(#f)" fill-rule="evenodd" d="M-20-20H581V431H-20Z M298-20H581V80H298Z M368 308H490V374H368Z"/></svg>`;
+  const u = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`; // single quotes: this goes inside style="..."
+  return `-webkit-mask-image:${u};mask-image:${u};-webkit-mask-size:100% 100%;mask-size:100% 100%`;
+})();
+function investigatorFace(c, code, back) {
+  const W = 525, H = 375, F = SE_F[facOf(c)];
+  const src = imgUrl(back ? code + 'b' : code);
+  let h = `<img class="se-base land" alt="" loading="lazy" src="${src}">`;
+  const par = code.startsWith('90') ? 'P' : ''; // parallel investigators print on the dark-ribbon frame
+  h += `<img class="se-tpl land" alt="" src="${SE[(back ? 'InvestigatorBack-' : 'Investigator-') + F + par]}"${back ? '' : ` style="${INV_HOLES}"`}>`;
+  if (!back) {
+    // portrait: below the subtitle ribbon, feathered into the frame at the top and right edges
+    h += win(src, [0, 62, 288, 313], { W, H, mask: 'linear-gradient(to bottom, transparent, #000 10px), linear-gradient(to left, transparent, #000 10px)' });
+    h += (nameBox(c, nudge([58, 13, 205, 22], `Investigator-${F}`, 'name')) + subBox(c.subname, nudge([84, 41, 155, 15], `Investigator-${F}`, 'sub'))).replace(/class="se-(name|sub)"/g, par ? 'class="se-$1 lt"' : '$&');
+    h += bodyBox([300, 80, 210, 218], { traits: c.traits, text: c.text, flavor: c.flavor });
+    h += footer(src, W, H);
+  } else {
+    h += win(src, [212, 0, 63, 61], { W, H, round: true });
+    h += (nameBox(c, nudge([272, 13, 205, 22], `InvestigatorBack-${F}`, 'name')) + subBox(c.subname, nudge([297, 41, 155, 15], `InvestigatorBack-${F}`, 'sub'))).replace(/class="se-(name|sub)"/g, par ? 'class="se-$1 lt"' : '$&');
+    h += bodyBox([26, 79, 473, 272], { text: c.back_text, flavor: c.back_flavor, extra: '<span class="se-float" style="width:192px;height:150px"></span>' });
+  }
+  return h;
+}
+
+/* Act / agenda: landscape. Front = a book page beside the art; back = a full text page with the
+   name running up the left rail. Regions from AHLCG-Act/Agenda.settings. */
+function actAgendaFace(c, code, back) {
+  const W = 525, H = 375, act = c.type_code === 'act';
+  const src = imgUrl(back ? code + 'b' : code);
+  const idx = `${c.type_name} ${c.stage ?? ''}${back ? 'b' : 'a'}`;
+  let h = `<img class="se-base land" alt="" loading="lazy" src="${src}">`;
+  h += `<img class="se-tpl land" alt="" src="${SE[(act ? 'Act' : 'Agenda') + (back ? 'Back' : '')]}">`;
+  if (!back) {
+    const R = act
+      ? { idx: [73, 14, 134, 21], enc: [127, 32, 27, 27], name: [15, 55, 250, 44], body: [14, 100, 254, 185], num: [240, 288, 49, 50], foot: [0, 353, 310, 22] }
+      : { idx: [314, 14, 134, 21], enc: [366, 32, 27, 27], name: [255, 55, 250, 44], body: [254, 100, 256, 188], num: [233, 291, 50, 49], foot: [215, 353, 310, 22] };
+    h += encIcon(c, R.enc, src, { W, H }) + win(src, R.num, { W, H, round: true }) + win(src, R.foot, { W, H });
+    h += labelBox(idx, R.idx).replace('se-label', 'se-label idx');
+    h += nameBox(c, R.name);
+    h += bodyBox(R.body, { story: c.flavor, text: c.text });
+  } else {
+    h += encIcon(c, act ? [30, 53, 41, 41] : [29, 53, 41, 41], src, { W, H });
+    // regions from the frame itself (ActBack / AgendaBack, card px): index plate x 29-72 y 27-50; the rail between
+    // the encounter circle and the bottom half-disc y 97-333; dotted rules at y 24 / 349
+    h += `<div class="se-label idx" data-fit-line data-min="6" style="${box([26, 27, 49, 23])};font-size:10.5px"><span>${esc(idx)}</span></div>`; // the plate edge to edge; centred, shrinks to fit
+    h += `<div class="se-vrail" style="${box([28, 101, 47, 228])}"><div class="se-name" data-fit-line style="width:212px;height:47px"><span>${esc(c.back_name || c.name)}</span></div></div>`;
+    h += bodyBox([110, 39, 370, 303], { story: c.back_flavor, bar: true, text: c.back_text });
+  }
+  return h;
+}
+
+/* Full-art agendas (frames.json 'agenda-portrait'): art over the whole card, one text box at the
+   bottom. Front: AgendaFrontPortrait (doom circle right); back: AgendaPortrait (no doom).
+   Regions from AHLCG-AgendaFrontPortrait / AgendaPortrait.settings. */
+function agendaPortraitFace(c, code, back) {
+  const W = 525, H = 375, src = imgUrl(back ? code + 'b' : code);
+  let h = `<img class="se-base land" alt="" loading="lazy" src="${src}">`;
+  h += `<img class="se-tpl land" alt="" src="${SE[back ? 'AgendaPortrait' : 'AgendaFrontPortrait']}">`;
+  if (!back) {
+    h += encIcon(c, [37, 210, 40, 40], src, { W, H }) + win(src, [449, 196, 54, 53], { W, H, round: true }); // doom from the print
+    h += nameBox(c, [87, 223, 330, 22]);
+    h += bodyBox([19, 258, 490, 83], { story: c.flavor, text: c.text });
+  } else {
+    h += encIcon(c, [33, 235, 38, 38], src, { W, H });
+    h += nameBox(c, [87, 249, 330, 28], 'center', c.back_name || c.name);
+    h += bodyBox([19, 283, 493, 64], { story: c.back_flavor, text: c.back_text });
+  }
+  return h + footer(src, W, H);
+}
+
+/* Story: a parchment page with the title band; the narrative (flavour) sits above the rules. */
+function storyFace(c, code, back = false) {
+  const src = imgUrl(back ? code + 'b' : code);
+  if (back) c = { ...c, name: c.back_name || c.name, flavor: c.back_flavor, text: c.back_text }; // double-sided story
+  let h = `<img class="se-base" alt="" loading="lazy" src="${src}">`;
+  h += `<img class="se-tpl" alt="" src="${SE.Story}">`;
+  h += encIcon(c, [307, 33, 32, 32], src);
+  h += nameBox(c, [38, 30, 254, 44]);
+  h += labelBox(c.type_name, [159, 503, 56, 14]);
+  h += bodyBox([36, 107, 305, 385], { story: c.flavor, bar: true, text: c.text, victory: back || !c.double_sided ? victoryText(c) : '' }); // double-sided: victory is printed on the back only
+  return h;
+}
+
+/* Scenario reference: difficulty line, then one row per chaos token. */
+/* A face whose text is a chaos-token table ("[skull]: ...", one token per line): story cards like
+   06078b / 10524b print it on the scenario-reference layout. frames.json "<code>[b]": "tokens" forces it. */
+const TOKEN_LINE = /^\s*(?:<[^>]+>)*\[(skull|cultist|tablet|elder_thing|auto_fail|elder_sign|bless|curse|frost)\]\s*:/;
+const isTokenTable = (t) => { const L = (t || '').split('\n').filter((l) => plain(l).trim());
+  const n = L.filter((l) => TOKEN_LINE.test(l)).length; return n >= 2 && n * 2 >= L.length; };
+
+function scenarioFace(c, code, back, { name = c.name } = {}) {
+  const src = imgUrl(back ? code + 'b' : code);
+  let [diff, ...rows] = (back ? c.back_text : c.text || '').split('\n');
+  let intro = '';
+  if (TOKEN_LINE.test(diff)) { rows = [diff, ...rows]; diff = ''; }
+  else if (plain(diff).trim().length > 24) { intro = diff; diff = ''; } // a sentence, not a difficulty line
+  let h = `<img class="se-base" alt="" loading="lazy" src="${src}">`;
+  h += `<img class="se-tpl" alt="" src="${SE.StoryChaosFull}">`;
+  h += ov('EncounterFrame', [110, 57.5, 155, 31]) + encIcon(c, [171, 57, 32, 32], src);
+  h += nameBox(c, [28, 93, 319, 45], 'center', name).replace('se-name', 'se-name ul'); // double rule under the title, as printed
+  // Return-to setup cards (50011, 52014, ...) share this frame but print plain setup prose, no token rows
+  const txt = back ? c.back_text : c.text;
+  if (!/^\s*(?:<[^>]+>)*\[(skull|cultist|tablet|elder_thing|auto_fail|elder_sign|bless|curse|frost)\]/m.test(txt || ''))
+    return h + bodyBox([40, 140, 296, 334], { text: txt }) + footer(src);
+  if (diff) h += `<div class="se-label diff" style="${box([100, 132, 175, 16])}">${diff.trim()}</div>`; // card markup, not escaped: some lines carry <b> (03120b, 70001)
+  // "[cultist] [tablet] [elder_thing]: ..." shares one effect: tokens stack in the column, a rule joins them to the text
+  const tok = (r) => { const m = r.match(/^(?:\[[a-z_]+\]\s*)+:?\s*/); return m ? [[...m[0].matchAll(/\[([a-z_]+)\]/g)].map((x) => x[1]), r.slice(m[0].length)] : [[], r]; };
+  const tokEl = (k) => TOKEN_SVG[k] ? `<span class="ch-tok svg">${TOKEN_SVG[k]}</span>` : `<span class="ch-tok">${ico(k)}</span>`;
+  const body = rows.map((r) => { const [ks, t] = tok(r); return `<div class="ch-row${ks.length > 1 ? ' multi' : ''}">${ks.length ? `<span class="ch-toks">${ks.map(tokEl).join('')}</span>` : '<span></span>'}<div>${fmt(t)}</div></div>`; }).join('');
+  h += `<div class="se-body ch" data-fit style="${box([40, intro ? 140 : 175, 296, intro ? 334 : 299])}">${intro ? `<div class="ch-intro">${fmt(intro)}</div>` : ''}${body}</div>`; // printed cards leave ~30px (of 525) between the difficulty line and the first row
+  return h + footer(src);
+}
+
+/* Keys and enemy-locations have no Strange Eons frame: the base is a clean plate (the original
+   with its English text inpainted away, see PLATE_DIR in build.py), and the text goes back on it. */
+function plateFace(c, code) {
+  let h = `<img class="se-base" alt="" src="${PLATES[code]}">`;
+  if (c.type_code === 'key') {
+    h += labelBox(c.type_name, [324, 47, 42, 13]);
+    h += bodyBox([12, 302, 351, 138], { traits: c.traits, text: c.text, flavor: c.flavor }); // the plate's parchment: x 5-370, down to the corner ornaments at y 440
+    h += nameBox(c, [100, 457, 176, 24]);
+    h += subBox(c.subname, [118, 487, 140, 15]);
+  } else {
+    h += nameBox(c, [86, 1, 204, 26]);
+    h += labelBox(c.type_name, nudge([128, 335, 120, 14], 'plate:enemy_location', 'label'));
+    h += bodyBox([12, 354, 351, 150], { traits: c.traits, text: c.text, flavor: c.flavor, victory: victoryText(c), vicRight: true });
+  }
+  return h;
+}
+
+/* A card back every card of its kind shares. */
+const sharedBack = (kind) => `<img class="se-tpl" alt="" src="${SE[kind]}">`;
+
+function seFace(code, { font, face = 'front' } = {}) {
+  if (!canComposite(code)) return `<div class="se-none">이 카드 종류는 아직 합성하지 않습니다.</div>`;
+  const c = card(code);
+  const t = c.type_code;
+  const back = face === 'back';
+  FIT_GEO = FRAME_FIT.faces?.[code + (back ? 'b' : '')] || null;
+  if (t === 'investigator') return wrapSE(investigatorFace(c, code, back), { land: true, font });
+  if (t === 'agenda' && FRAMES[code + (back ? 'b' : '')] === 'agenda-portrait') return wrapSE(agendaPortraitFace(c, code, back), { land: true, font });
+  if (t === 'act' || t === 'agenda') return wrapSE(actAgendaFace(c, code, back), { land: true, font });
+  if (t === 'scenario') return wrapSE(scenarioFace(c, code, back), { font });
+  if ((t === 'key' || t === 'enemy_location') && !back) return wrapSE(plateFace(c, code), { font });
+  if (t === 'location') return wrapSE(locationFace(c, code, back), { font });
+  if (t === 'story') {
+    const b = back && c.double_sided, txt = b ? c.back_text : c.text;
+    if (FRAMES[code + (b ? 'b' : '')] === 'tokens' || isTokenTable(txt))
+      return wrapSE(scenarioFace(c, code, b, { name: b ? c.back_name || c.name : c.name }), { font });
+    return wrapSE(storyFace(c, code, b), { font });
+  }
+  if (back && c.double_sided) return `<div class="se-none">이 카드의 뒷면은 아직 합성하지 않습니다.</div>`;
+  if (back) return wrapSE(sharedBack(PLAYER.has(t) ? 'PlayerBack' : 'EncounterBack'), { font });
+  if (t === 'enemy') return wrapSE(enemyFace(c, code), { font });
+  if (t === 'treachery') return wrapSE(treacheryFace(c, code), { font });
+
+  return wrapSE(playerFace(c, code), { font });
+}
+
+/* Scale each composite to its box, then fit text the way a typesetter would: start at the printed
+   size, tighten the leading first (down to 1.14), then step the size down (to a floor), so a card with
+   a lot of text keeps its line breaks readable. Icons are sized in em, so they follow the text. */
+const FIT = { lhMax: 1.3, lhMin: 1.15, minPx: 8.5, flGapMin: 0.45, flGapMax: 2.4 };
+function fitAll() {
+  document.querySelectorAll('.se').forEach((se) => {
+    const st = se.firstElementChild;
+    st.style.transform = `scale(${se.clientWidth / (se.classList.contains('land') ? 525 : 375)})`;
+  });
+  const over = (el) => el.scrollHeight > el.clientHeight + 0.5;
+  document.querySelectorAll('.se [data-fit]').forEach((el) => {
+    el.style.fontSize = ''; el.style.lineHeight = '';
+    const fl = el.querySelector('.fl');
+    if (fl) fl.style.marginTop = FIT.flGapMin + 'em';
+    let s = parseFloat(getComputedStyle(el).fontSize);
+    let lh = FIT.lhMax;
+    el.style.lineHeight = lh;
+    // a short last line (lone "다." / an icon cut off its number): tighten that paragraph's tracking, at most
+    // -0.03em, and keep it only if a line goes away; justify + break-all stays, as the official cards set it.
+    // Done at every line height and font size tried, before deciding to shrink, so one stray syllable never costs a
+    // step. Redone per line height: whether -0.03em drops a line depends on it (inline icon boxes; 52008 keeps its
+    // line count at 1.3 but loses one at 1.2).
+    // Terminates: line height and size only ever go down (to lhMin / minPx), 3 tries per paragraph per step.
+    const tighten = () => el.querySelectorAll('.tx p').forEach((p) => {
+      p.style.letterSpacing = '';
+      const h0 = p.offsetHeight;
+      for (const ls of [-0.01, -0.02, -0.03]) { p.style.letterSpacing = ls + 'em'; if (p.offsetHeight < h0) return; }
+      p.style.letterSpacing = '';
+    });
+    tighten();
+    while (over(el) && lh > FIT.lhMin) { lh = +(lh - 0.02).toFixed(2); el.style.lineHeight = lh; tighten(); }
+    while (over(el) && s > FIT.minPx) { s -= 0.25; el.style.fontSize = s + 'px'; tighten(); }
+    // The printed card sets the flavour well apart from the rules text when there is room
+    // (2-3 lines on short cards); hand it part of the leftover height, up to a cap.
+    const vic = el.querySelector(':scope > .vic');
+    const free = () => { const kids = [...el.children]; return el.clientHeight - (kids.at(-1).offsetTop + kids.at(-1).offsetHeight - kids[0].offsetTop); };
+    if (vic) vic.style.marginTop = '';
+    if (fl) {
+      // with a victory line the printed card keeps the flavour about a line under the rules and
+      // sends the victory line to the bottom of the box (구울 사제, official Korean rulebook p.3)
+      const gap = vic ? Math.min(FIT.flGapMin * s + Math.max(0, free()) * 0.55, 0.9 * s)
+                      : Math.min(FIT.flGapMax * s, FIT.flGapMin * s + Math.max(0, free()) * 0.55);
+      fl.style.marginTop = gap.toFixed(1) + 'px';
+    }
+    if (vic && free() > 0) vic.style.marginTop = (parseFloat(getComputedStyle(vic).marginTop) + free()).toFixed(1) + 'px';
+    el.dataset.fitted = `${s}px/${lh}`;
+  });
+  document.querySelectorAll('.se [data-fit-line]').forEach((el) => {
+    el.style.fontSize = ''; el.style.letterSpacing = '';
+    let s = parseFloat(getComputedStyle(el).fontSize);
+    const span = el.firstElementChild;
+    if (span.offsetWidth > el.clientWidth) el.style.letterSpacing = '-0.02em';
+    const min = parseFloat(el.dataset.min) || 10;
+    while (span.offsetWidth > el.clientWidth && s > min) { s -= 0.25; el.style.fontSize = s + 'px'; }
+  });
+}
+
+/* ---------------- what the app shows today ---------------- */
+const PANEL = { guardian: '#1c6e9f', seeker: '#ba6d2a', rogue: '#1e6b24', mystic: '#554c9e', survivor: '#bd2330', mythos: '#3d3833', neutral: '#555' };
+function currentMimic(code) {
+  const c = card(code);
+  const side = SIDEWAYS.has(c.type_code);
+  if (state.lang === 'en' || hasLocalImage(state.lang)) {
+    return `<div class="current-mimic"><div class="cimg ${side ? 'sideways' : ''}" style="width:${side ? 330 : 250}px">${imageFace(code)}</div></div>`;
+  }
+  return `<div class="current-mimic">
+    <div class="cimg ${side ? 'sideways' : ''}"><img alt="" src="${imgUrl(code)}"></div>
+    <div class="cdata" style="--panel:${PANEL[facOf(c)]}">
+      <div class="h">${esc(c.name)}${c.subname ? ': ' + esc(c.subname) : ''}${c.xp ? ` (${c.xp})` : ''}</div>
+      <div class="b">
+        <div class="info"><div><div>${esc(c.type_name)}</div><div><i>${esc(c.traits || '')}</i></div></div><div>${esc(c.faction_name || '')}</div></div>
+        ${c.text ? `<div class="txt">${fmt(c.text)}</div>` : ''}
+        ${c.flavor ? `<div class="fl">${icons(c.flavor)}</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+const seg = (key, opts, val) => `<div class="seg" role="group">${opts.map(([v, l, dis]) => `<button type="button" data-set="${key}" data-val="${v}" aria-pressed="${val === v}"${dis ? ' disabled' : ''}>${l}</button>`).join('')}</div>`;
+
+const COMPARE = ['01016', '01048', '01022', '01039', '01060', '01087', '01003', '01116', '01111'];
+const GALLERY = [['01003', 'front'], ['01003', 'back'], ['01016', 'front'], ['01048', 'front'], ['01022', 'front'], ['01039', 'front'], ['01060', 'front'], ['01033', 'front'], ['01116', 'front'], ['01111', 'front'], ['01163', 'front'], ['01097', 'front']];
+const PICKER_POOL = ['01016','01017','01018','01020','01022','01023','01025','01029','01030','01033','01039','01042','01044','01045','01047','01048','01050','01051','01052','01053','01056','01059','01060','01063','01066','01070','01072','01074','01075','01079','01080','01086','01087','01088','01089','01091','01093','01094'];
+
+function pickerCandidates() {
+  const q = state.pkQuery.trim().toLowerCase();
+  return PICKER_POOL.filter((code) => {
+    const c = card(code), e = enCard(code);
+    if (state.pkClass && facOf(c) !== state.pkClass) return false;
+    if (state.pkType && c.type_code !== state.pkType) return false;
+    if (!q) return true;
+    return [c.name, c.traits, plain(c.text), e.name, e.traits].join(' ').toLowerCase().includes(q);
+  });
+}
+
+function pickerResults(list) {
+  const sel = (code) => code === state.pkSelected ? ' sel' : '';
+  if (!list.length) return `<div class="empty">검색 결과가 없습니다.</div>`;
+  if (state.pkView === 'image') {
+    return `<div class="g-img">${list.map((code) => `<button type="button" class="${sel(code)}" data-pick="${code}" aria-label="${esc(card(code).name)}"><img alt="" loading="lazy" src="${imgUrl(code, state.lang)}" onerror="this.onerror=null;this.src='${imgUrl(code)}'"></button>`).join('')}</div>`;
+  }
+  if (state.pkView === 'se') {
+    return `<div class="g-se">${list.map((code) => `<button type="button" class="${sel(code)}" data-pick="${code}" aria-label="${esc(card(code).name)}">${seFace(code)}</button>`).join('')}</div>`;
+  }
+  if (state.pkView === 'hybrid') {
+    return `<div class="g-hyb lang-${state.lang}">${list.map((code) => {
+      const c = card(code);
+      return `<button type="button" class="${sel(code)}" data-pick="${code}"><img alt="" loading="lazy" src="${imgUrl(code, state.lang)}" onerror="this.onerror=null;this.src='${imgUrl(code)}'">
+        <span class="rib"><b>${esc(c.name)}${c.xp ? ` (${c.xp})` : ''}</b><span>${esc(c.traits || c.type_name)}</span></span>
+        <span class="tx"><b class="n">${esc(c.name)}</b>${fmt(c.text)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  if (state.pkView === 'render') {
+    return `<div class="g-rt">${list.map((code) => {
+      const c = card(code);
+      return `<button type="button" class="rt fac-${facOf(c)} lang-${state.lang}${sel(code)}" data-pick="${code}">
+        <span class="th">${costBadge(c, { inv: true })}<span class="nm">${esc(c.name)}${c.is_unique ? ' ✷' : ''}${c.subname ? `<small>${esc(c.subname)}</small>` : ''}</span><span style="font-size:1.4em">${ico(facOf(c))}</span></span>
+        <span class="band">${cropImg(code, c.type_code, 230, 80, 1.25)}${commitIcons(c)}${c.real_slot ? `<span class="slotb">${slotImg(c)}</span>` : ''}</span>
+        <span class="meta"><b>${esc(c.type_name)}${c.slot ? ' · ' + esc(c.slot) : ''}</b><br><i>${esc(c.traits || '')}</i></span>
+        <span class="tx">${fmt(c.text)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  const groups = new Map();
+  for (const code of list) {
+    const c = card(code);
+    const key = c.type_name + (c.slot ? ': ' + c.slot : '');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(code);
+  }
+  return `<div class="g-list lang-${state.lang}">${[...groups].map(([g, codes]) => `<div class="grp">${esc(g)}</div>${codes.map((code) => {
+    const c = card(code);
+    return `<button type="button" class="lrow fac-${facOf(c)}${sel(code)}" data-pick="${code}">
+      ${costBadge(c)}
+      <span><span class="ln">${esc(c.name)}${c.is_unique ? ' ✷' : ''}</span><span class="ls">${commitIcons(c)}<i class="tr">${esc(c.traits || '')}</i></span></span>
+      <span class="lr">${state.lang !== 'en' ? esc(enCard(code).name) : ''}</span></button>`;
+  }).join('')}`).join('')}</div>`;
+}
+
+function effectiveDisplay() {
+  if (state.display !== 'auto') return state.display;
+  if (state.lang === 'en' || hasLocalImage(state.lang)) return 'image';
+  return HAS_SE ? 'se' : 'render';
+}
+const faceHtml = (code, face, mode) => {
+  if (mode === 'image') return imageFace(code, { back: face === 'back' });
+  if (mode === 'se' && face === 'front' && canComposite(code)) return seFace(code);
+  return renderCard(code, { face });
+};
+
+const fmtKiB = (n) => `${Math.round(n / 1024).toLocaleString()} KiB`;
+const fmtMiB = (n) => `${(n / 1048576).toFixed(1)} MiB`;
+
+/* Bake mode (?bake=<code>&face=front|back[&lang=ko]): only that composite face at 2x, for a headless
+   browser to screenshot into a localized card image. Sets window.__baked once fonts, images and
+   fitting are done. */
+const BAKE = new URLSearchParams(location.search);
+async function bakeFace(code, face) {
+  const land = SIDEWAYS.has(card(code)?.type_code);
+  document.getElementById('app').innerHTML = `<div class="bake-face${land ? ' land' : ''}">${seFace(code, { face })}</div>`;
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.complete ? null : new Promise((r) => { im.onload = im.onerror = r; })));
+  fitAll();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return [...document.querySelectorAll('.se [data-fit]')].map((e) => e.dataset.fitted);
+}
+async function renderBake() {
+  const code = BAKE.get('bake'), face = BAKE.get('face') || 'front';
+  if (BAKE.get('lang')) state.lang = BAKE.get('lang');
+  document.body.classList.add('bake');
+  document.body.style.setProperty('--kr', krStack(state.krBody));
+  document.body.style.setProperty('--krt', krStack(state.krTitle));
+  // ?bake=* : batch mode -- tools/bake.py calls these without reloading the page
+  window.__bakeOne = bakeFace;
+  // exact Strange Eons template a face is drawn on (mirrors the *Face() functions)
+  const frameName = (c, face) => {
+    const t = c.type_code, back = face === 'back';
+    if (PLAYER.has(t)) { const F = playerF(c);
+      return `${t[0].toUpperCase()}${t.slice(1)}-${F}${t === 'asset' && c.subname ? 'S' : ''}${t === 'asset' && c.encounter_code && (F === 'N' || F === 'W') ? ' +story' : ''}`; }
+    if (t === 'investigator') return `${back ? 'InvestigatorBack' : 'Investigator'}-${SE_F[facOf(c)]}${c.code.startsWith('90') ? 'P' : ''}`;
+    if (t === 'enemy') return c.subtype_code ? 'WeaknessEnemy' : c.subname ? 'EnemyST' : 'Enemy';
+    if (t === 'treachery') return c.subtype_code ? 'WeaknessTreachery' : 'Treachery';
+    if (t === 'location') return `${back ? 'LocationBack' : 'Location'}${c.subname ? 'ST' : ''}`;
+    if (t === 'agenda' && FRAMES[c.code + (back ? 'b' : '')] === 'agenda-portrait') return back ? 'AgendaPortrait' : 'AgendaFrontPortrait';
+    if (t === 'act' || t === 'agenda') return `${t[0].toUpperCase()}${t.slice(1)}${back ? 'Back' : ''}`;
+    return { story: 'Story', scenario: 'StoryChaosFull' }[t] || `plate:${t}`;
+  };
+  window.__faceInfo = (code, face) => { const c = card(code); return { type: c.type_code, name: c.name, subname: c.subname || null, frame: frameName(c, face), variant: edVariant(c, face), base: PLATES[code] ? `plates/${code}.webp` : `images/${imgFile(code + (face === 'back' ? 'b' : ''))}` }; };
+  window.__bakeList = () => Object.keys(DATA[state.lang]).filter((k) => canComposite(k)).flatMap((k) => {
+    // own backs only; player / encounter backs are shared, and other double-sided backs are not composited yet
+    // not double_sided = the shared encounter back (e.g. single-sided locations 10558, 53020): nothing to bake
+    const c = card(k), back = c.double_sided && ['investigator', 'location', 'act', 'agenda', 'scenario', 'story'].includes(c.type_code);
+    // linked pair: the back is the separate card <k>b (baked as its own front), not a back face of k
+    return back && !DATA[state.lang][k + 'b'] ? [[k, 'front'], [k, 'back']] : [[k, 'front']];
+  });
+  if (code !== '*') await bakeFace(code, face);
+  window.__baked = true;
+}
+
+/* Edit mode (?edit): position the text boxes by hand over the printed original, then copy the
+   changed regions as JSON. Text is centred, so a box is handled by its centre: drag moves the centre,
+   Shift+drag (and Shift+arrows) grows it about the centre; arrows nudge 0.5px. */
+// Edits belong to a frame variant (every card drawn from the same face function + template shares
+// its regions), keyed by the box's class and original rect, so they apply to all cards of the variant.
+const EDITS = {}; // variant -> { `${class}@${origRect}`: [x, y, w, h] }
+const edVariant = (c, face) => {
+  const t = c.type_code, P = PLAYER.has(t) ? playerF(c) : '';
+  return `${t}${P === 'W' ? ' 약점' : P === 'D' ? ' 멀티' : ''}${c.subtype_code && !P ? ' 약점' : ''}${c.subname && ['asset', 'enemy', 'location'].includes(t) ? ' +부제' : ''}${face === 'back' ? ' 뒷면' : ''}`;
+};
+let edSel = null;
+const edKey = (el, i) => `${i}:${el.className.replace(/\s+/g, '.')}`;
+const edBoxes = () => [...document.querySelectorAll('.ed-card .se-stage > .se-name, .ed-card .se-stage > .se-sub, .ed-card .se-stage > .se-label, .ed-card .se-stage > .se-body, .ed-card .se-stage > .se-vrail, .ed-card .se-stage > .se-cost')];
+const edRect = (el) => ['left', 'top', 'width', 'height'].map((k) => parseFloat(el.style[k]) || 0);
+function renderEdit() {
+  const codes = Object.keys(DATA.ko).filter((k) => canComposite(k)).sort((a, b) => edVariant(card(a), 'front').localeCompare(edVariant(card(b), 'front')) || a.localeCompare(b));
+  const code = BAKE.get('code') && codes.includes(BAKE.get('code')) ? BAKE.get('code') : codes[0];
+  const face = BAKE.get('face') || 'front';
+  state.lang = 'ko';
+  document.body.style.setProperty('--kr', krStack(state.krBody));
+  document.body.style.setProperty('--krt', krStack(state.krTitle));
+  const c = card(code), land = SIDEWAYS.has(c.type_code);
+  const orig = imgUrl(face === 'back' && !['key', 'enemy_location'].includes(c.type_code) ? code + 'b' : code);
+  document.getElementById('app').innerHTML = `<div class="ed">
+    <div class="ed-bar">
+      <select id="ed-code">${codes.map((k) => `<option value="${k}"${k === code ? ' selected' : ''}>[${esc(edVariant(card(k), 'front'))}] ${k} · ${esc(card(k).name)}</option>`).join('')}</select>
+      <button id="ed-next" type="button">같은 종류 다음 카드 →</button>
+      <select id="ed-face"><option value="front">앞면</option><option value="back"${face === 'back' ? ' selected' : ''}>뒷면</option></select>
+      <label>원본 겹치기 <input id="ed-op" type="range" min="0" max="100" value="${BAKE.get('op') ?? 0}"></label>
+      <label><input id="ed-out" type="checkbox" checked> 상자 테두리</label>
+      <span class="ed-help ed-v"></span><span class="ed-help">끌기 = 중심 이동 · Shift+끌기 = 중심 고정 크기 · 화살표 0.5px (Shift = 크기) · 375×525 기준, 중심 좌표</span>
+    </div>
+    <div class="ed-main">
+      <div class="ed-card bake-face${land ? ' land' : ''} outl">${seFace(code, { face })}<img class="ed-orig" alt="" src="${orig}"></div>
+      <div class="ed-side"><div id="ed-list"></div>
+        <p class="ed-h">바뀐 좌표 (종류별, 나한테 붙여넣기)</p><textarea id="ed-json" readonly></textarea>
+        <button id="ed-copy" type="button">복사</button> <button id="ed-reset" type="button">이 종류 되돌리기</button></div>
+    </div></div>`;
+  const key = edVariant(c, face), saved = EDITS[key] || {};
+  document.querySelector('.ed-v').textContent = `종류: ${key} (견본 ${codes.filter((k) => edVariant(card(k), face) === key).length}장, 고치면 이 종류 전체에 적용)`;
+  const boxes = edBoxes();
+  boxes.forEach((el, i) => {
+    el.dataset.orig = JSON.stringify(edRect(el));
+    el.dataset.k = edKey(el, i);
+    el.dataset.vk = `${el.className.replace(/\s+/g, '.')}@${el.dataset.orig}`;
+    if (saved[el.dataset.vk]) [el.style.left, el.style.top, el.style.width, el.style.height] = saved[el.dataset.vk].map((v) => v + 'px');
+  });
+  const opac = () => { document.querySelector('.ed-orig').style.opacity = document.getElementById('ed-op').value / 100; };
+  opac();
+  const scale = () => document.querySelector('.ed-card .se').clientWidth / (land ? 525 : 375);
+  const sync = () => {
+    const ch = { ...(EDITS[key] || {}) };
+    edBoxes().forEach((el) => { const r = edRect(el).map((v) => Math.round(v * 2) / 2); if (JSON.stringify(r) !== el.dataset.orig) ch[el.dataset.vk] = r; else delete ch[el.dataset.vk]; });
+    if (Object.keys(ch).length) EDITS[key] = ch; else delete EDITS[key];
+    document.getElementById('ed-list').innerHTML = edBoxes().map((el) => {
+      const r = edRect(el), o = JSON.parse(el.dataset.orig), moved = JSON.stringify(r.map((v) => Math.round(v * 2) / 2)) !== el.dataset.orig;
+      const cen = (q) => `중심 (${+(q[0] + q[2] / 2).toFixed(1)}, ${+(q[1] + q[3] / 2).toFixed(1)}) ${+q[2].toFixed(1)}×${+q[3].toFixed(1)}`;
+      return `<div class="ed-row${el === edSel ? ' sel' : ''}${moved ? ' mv' : ''}" data-k="${el.dataset.k}"><b>${esc(el.dataset.k.replace(/^\d+:/, ''))}</b> <span>${esc((el.textContent || '').trim().slice(0, 14))}</span><br>${cen(r)}${moved ? `<br><i>원래 ${cen(o)}</i>` : ''}</div>`;
+    }).join('');
+    // one line per box: centre, size, and the left/top/width/height it maps to
+    const cen = (r) => `[${r[0] + r[2] / 2}, ${r[1] + r[3] / 2}] ${r[2]}x${r[3]}`;
+    const line = (k, r) => { const [cls, o] = k.split('@'); return `    ${JSON.stringify(cls)}: { "from": "${cen(JSON.parse(o))}", "to": "${cen(r)}", "rect": [${r.join(', ')}] }`; };
+    const out = Object.entries(EDITS).map(([v, b]) => `  { "variant": "${v}", "boxes": {\n${Object.entries(b).map(([bk, r]) => line(bk, r)).join(',\n')}\n  } }`);
+    document.getElementById('ed-json').value = out.length ? `[\n${out.join(',\n')}\n]` : '';
+  };
+  const refit = () => { fitAll(); sync(); };
+  const select = (el) => { edSel = el; edBoxes().forEach((b) => b.classList.toggle('ed-sel', b === el)); sync(); };
+  boxes.forEach((el) => el.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault(); select(el); el.setPointerCapture(ev.pointerId);
+    const k = scale(), r0 = edRect(el), x0 = ev.clientX, y0 = ev.clientY, rs = ev.shiftKey;
+    const mv = (e) => {
+      const dx = (e.clientX - x0) / k, dy = (e.clientY - y0) / k, q = (v) => Math.round(v * 2) / 2;
+      if (rs) { const w = Math.max(8, q(r0[2] + 2 * dx)), h = Math.max(6, q(r0[3] + 2 * dy));
+        el.style.left = r0[0] + (r0[2] - w) / 2 + 'px'; el.style.top = r0[1] + (r0[3] - h) / 2 + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px'; }
+      else { el.style.left = q(r0[0] + dx) + 'px'; el.style.top = q(r0[1] + dy) + 'px'; }
+      sync();
+    };
+    el.addEventListener('pointermove', mv);
+    el.addEventListener('pointerup', () => { el.removeEventListener('pointermove', mv); refit(); }, { once: true });
+  }));
+  document.onkeydown = (ev) => {
+    if (!edSel || !ev.key.startsWith('Arrow') || ev.target.tagName === 'TEXTAREA') return;
+    ev.preventDefault();
+    const d = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, -0.5], ArrowDown: [0, 0.5] }[ev.key], r = edRect(edSel);
+    if (ev.shiftKey) { // grow by 1px total, centre fixed
+      edSel.style.left = r[0] - d[0] + 'px'; edSel.style.top = r[1] - d[1] + 'px';
+      edSel.style.width = r[2] + 2 * d[0] + 'px'; edSel.style.height = r[3] + 2 * d[1] + 'px'; }
+    else { edSel.style.left = r[0] + d[0] + 'px'; edSel.style.top = r[1] + d[1] + 'px'; }
+    refit();
+  };
+  document.getElementById('ed-list').onclick = (ev) => { const row = ev.target.closest('.ed-row'); if (row) select(edBoxes().find((b) => b.dataset.k === row.dataset.k)); };
+  const go = (q) => { const u = new URLSearchParams(location.search); Object.entries(q).forEach(([a, b]) => u.set(a, b)); u.set('op', document.getElementById('ed-op').value); history.replaceState(null, '', '?' + u); BAKE.set('code', u.get('code') || code); BAKE.set('face', u.get('face') || face); BAKE.set('op', u.get('op')); edSel = null; renderEdit(); };
+  document.getElementById('ed-code').onchange = (ev) => go({ code: ev.target.value, face: 'front' });
+  document.getElementById('ed-face').onchange = (ev) => go({ code, face: ev.target.value });
+  document.getElementById('ed-op').oninput = opac;
+  document.getElementById('ed-out').onchange = (ev) => document.querySelector('.ed-card').classList.toggle('outl', ev.target.checked);
+  document.getElementById('ed-copy').onclick = () => { const t = document.getElementById('ed-json'); t.select(); navigator.clipboard?.writeText(t.value); };
+  document.getElementById('ed-reset').onclick = () => { delete EDITS[key]; go({ code, face }); };
+  document.getElementById('ed-next').onclick = () => { // cycle through the cards that share this frame variant
+    const same = codes.filter((k) => edVariant(card(k), face) === key);
+    go({ code: same[(same.indexOf(code) + 1) % same.length], face });
+  };
+  document.fonts.ready.then(refit);
+}
+
+function render() {
+  if (BAKE.has('edit')) return renderEdit();
+  if (BAKE.get('bake')) return renderBake();
+  document.body.classList.toggle('cards-dark', state.cardsDark);
+  document.body.style.setProperty('--kr', krStack(state.krBody));
+  document.body.style.setProperty('--krt', krStack(state.krTitle));
+  const list = pickerCandidates();
+  const app = document.getElementById('app');
+  const cov = COVERAGE.map((r) => {
+    const tp = r.withText ? r.text / r.withText : 0;
+    const ip = Math.min(1, r.images / 5900);
+    const mode = r.images > 4000 ? '<span class="badge good">이미지</span>' : tp > .7 ? '<span class="badge warn">렌더·합성</span>' : '<span class="badge bad">영문 이미지</span>';
+    return `<tr><td>${r.lang}</td><td><div class="bar"><i style="width:${(tp * 100).toFixed(0)}%"></i></div></td><td class="num">${(tp * 100).toFixed(0)}%</td>
+      <td><div class="bar img"><i style="width:${(ip * 100).toFixed(0)}%"></i></div></td><td class="num">${r.images.toLocaleString()}</td><td>${mode}</td></tr>`;
+  }).join('');
+  const detailCode = PICKER_POOL.includes(state.pkSelected) ? state.pkSelected : list[0];
+  const cmp = state.compare;
+  const ko = DATA.ko[cmp];
+
+  app.innerHTML = `
+  <div class="topbar">
+    <h1>Rendered Cards</h1>
+    <label class="ctl">카드 언어 ${seg('lang', Object.entries(LANGS), state.lang)}</label>
+    <label class="ctl">제목 글꼴 ${seg('krTitle', TITLE_FONTS, state.krTitle)}</label>
+    <label class="ctl">본문 글꼴 ${seg('krBody', BODY_FONTS.map((f) => [f.key, f.label]), state.krBody)}</label>
+    <label class="ctl">카드 표시 ${seg('display', [['auto', '자동'], ['image', '원본'], ['render', '렌더'], ['se', '합성', !HAS_SE]], state.display)}</label>
+    <label class="ctl">카드 바탕 ${seg('cardsDark', [['false', '양피지'], ['true', '다크']], String(state.cardsDark))}</label>
+  </div>
+
+  ${HAS_SE || HAS_AC ? `<p class="warn-box">${[HAS_SE && '<b>합성(SE식)</b>은 Strange Eons AHLCG 플러그인의 빈 프레임·오버레이·폰트를', HAS_AC && '<b>비용·레벨 배지</b>는 ArkhamCards의 <code>app</code>·<code>cost</code> 글꼴 글리프를'].filter(Boolean).join(', ')} 씁니다. 두 저장소 모두 라이선스 표기가 없으므로 이 페이지는 로컬 연구용입니다. 게시하거나 앱에 넣기 전에 권리 확인이 필요합니다.</p>` : ''}
+
+  <section class="block">
+    <h2>① 같은 카드, 세 가지 방식</h2>
+    <p class="lede"><b>현재</b>는 영문 이미지 옆에 번역 패널을 붙입니다. <b>렌더</b>는 ArkhamCards처럼 데이터로 새로 그리고, <b>합성</b>은 Strange Eons 플러그인의 빈 카드 프레임 뒤에 원본 이미지를 깔아 일러스트만 비치게 한 뒤 번역 텍스트를 실제 카드 자리에 올립니다. 합성 결과는 보드에 그대로 놓을 수 있는 "한국어판 카드면"입니다.</p>
+    <div class="pill-row">${COMPARE.map((code) => `<button type="button" class="pill" data-set="compare" data-val="${code}" aria-pressed="${cmp === code}">${esc(card(code).name)}</button>`).join('')}</div>
+    <div class="compare3">
+      <div><h3><b>현재</b> — 이미지 + 번역 패널</h3>${currentMimic(cmp)}</div>
+      <div><h3><b>렌더</b> — ArkhamCards식</h3>${renderCard(cmp, { bar: true })}</div>
+      <div class="col-se"><h3><b>합성</b> — Strange Eons식 카드면</h3>${HAS_SE ? seFace(cmp) : '<div class="se-none">SE_ROOT 없이 빌드됨</div>'}</div>
+    </div>
+    <ul class="notes">
+      <li><b>렌더:</b> 글자 크기와 줄바꿈이 화면에 맞춰 바뀌어 읽기 가장 편함. 상세 보기·선택 화면·덱 목록에 적합.</li>
+      <li><b>합성:</b> 실제 카드처럼 보여 보드·손패·선택 그리드에 그대로 들어감. 새 아트 없이 원본 이미지를 아트로 재사용. 대신 글자가 카드 크기에 묶여 작아짐.</li>
+      <li><b>둘 다</b> 같은 데이터(<code>cards_${state.lang}.json</code>)와 같은 텍스트 포맷터를 씀. 앱에 들어가면 <code>RenderedCard</code> / <code>CompositeCardFace</code> 두 컴포넌트로 나뉨.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>② 한국어 글꼴 — 제목 + 본문 조합</h2>
+    <p class="lede">카드 이름은 <b>제목 글꼴</b>(지금: ${esc(FONT_STATS.find((f) => f.key === state.krTitle)?.label || '')}), 종류·특성·본문·플레이버는 <b>본문 글꼴</b>로 나눴습니다. 아래는 제목을 고정한 채 본문 바탕체만 바꿔 본 것. 결정: <b>제목 = ${esc(FONT_STATS.find((f) => f.key === '%%TITLE_FONT%%')?.label || '')}, 부제·나머지 전부 = 본명조 M</b>(키워드 굵게는 본명조 Bold 실제 글꼴). 다른 바탕체는 비교용으로 남겨 둠 — 한 굵기뿐이라 굵은 글씨는 브라우저 합성. 한국어 카드 데이터 전체(${KR_CHAR_COUNT.toLocaleString()}자)만 남기면 woff2 기준 표의 크기로 줄어듭니다.</p>
+    <div class="title-strip">${TITLE_FONTS.map(([k, label]) => `<button type="button" class="ts-row${k === state.krTitle ? ' on' : ''}" data-set="krTitle" data-val="${k}"><span class="ts-lbl">${label}</span><span class="ts-names" style="font-family:${krStack(k).replace(/"/g, '&quot;')}">${['01016', '01048', '01033', '01003', '01116'].map((c) => esc(DATA.ko[c]?.name || '')).join(' · ')}</span></button>`).join('')}</div>
+    <div class="fontgrid">${BODY_FONTS.map((f) => `<div class="fontcol" style="--kr:${krStack(f.key).replace(/"/g, '&quot;')}">
+        <h3 style="font-family:var(--kr)">본문 ${f.label} <small>${f.license.split(' (')[0]}</small></h3>
+        ${HAS_SE && canComposite(cmp) ? seFace(cmp, { font: f.key }) : ''}
+        <div class="specimen lang-ko" style="font-family:var(--kr)"><div class="s-name">${esc(ko?.name || '')}</div><div class="s-tr">${esc(ko?.traits || '')}</div><div class="s-tx">${fmt(ko?.text)}</div>${ko?.flavor ? `<div class="s-fl">${icons(ko.flavor)}</div>` : ''}</div>
+      </div>`).join('')}</div>
+    <div class="panel" style="margin-top:16px;overflow-x:auto"><table class="ft"><thead><tr><th>글꼴</th><th>용도</th><th>라이선스</th><th>굵기</th><th>배포</th><th>원본 TTF</th><th>한국어 카드 서브셋</th><th>없는 글자</th></tr></thead><tbody>
+      ${FONT_STATS.map((f) => `<tr><td style="font-family:${krStack(f.key).replace(/"/g, '&quot;')};font-size:1.05rem">${f.label}</td><td>${f.role === 'title' ? '제목' : '본문'}</td><td>${esc(f.license)}</td><td>${f.weights}</td><td>${f.hosting}</td><td class="n">${fmtMiB(f.full)}</td><td class="n"><b>${fmtKiB(f.koSubset)}</b> <span class="num">(${f.role === 'title' ? '카드 이름' : '전체'} ${f.chars.toLocaleString()}자)</span></td><td class="miss">${f.missing.length}자 ${esc(f.missing)}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>
+
+  <section class="block">
+    <h2>③ 카드 종류별</h2>
+    <p class="lede">카드마다 원본 / 렌더 / 합성 전환. 조사자·적·장소는 렌더로, 자산·이벤트·기술은 합성까지 됩니다. 렌더 카드 아래 회색 줄은 ArkhamCards의 FAQ 줄 자리에 "원본 이미지" 버튼을 둔 형태입니다.</p>
+    <div class="gallery">${GALLERY.map(([code, face]) => {
+      const key = code + face;
+      const def = effectiveDisplay();
+      let mode = state.galleryFaces[key] ?? def;
+      if (mode === 'se' && (face !== 'front' || !canComposite(code))) mode = 'render';
+      const label = `${esc(card(code).type_name)}${face === 'back' ? ' · ' + L().back : ''}`;
+      const opts = [['image', '원본'], ['render', '렌더'], ['se', '합성', !(HAS_SE && face === 'front' && canComposite(code))]];
+      return `<div class="gcell"><div class="cap"><span>${label}</span>${seg('gface:' + key, opts, mode)}</div>${faceHtml(code, face, mode)}</div>`;
+    }).join('')}</div>
+  </section>
+
+  <section class="block">
+    <h2>④ 신 UI 카드 선택 화면 (CardChoicePicker)</h2>
+    <p class="lede">카드를 "읽고 비교"하는 화면. 지금의 <b>이미지 / 리스트</b>에 더해 <b>합성 카드면</b>(이미지 그리드와 같은 모양인데 한국어), <b>하이브리드</b>(이미지 + 번역 이름 띠), <b>렌더 타일</b>을 비교합니다. 오른쪽 상세 패널은 렌더 카드가 기본이고 합성·원본으로 바꿀 수 있습니다. 검색은 번역 이름·특성·본문과 영문명을 함께 찾습니다 (예: <i>무기</i>, <i>단서</i>, <i>Derringer</i>).</p>
+    <div class="picker">
+      <div class="pk-head"><h3>카드 선택</h3><span class="prompt">덱에서 카드를 1장 찾아 손으로 가져옵니다.</span><span class="count">${list.length} / ${PICKER_POOL.length}</span></div>
+      <div class="pk-tools">
+        <input type="search" id="pkq" placeholder="이름·특성·본문 검색 (영문 가능)" value="${esc(state.pkQuery)}">
+        <span class="classbtns">${['guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'neutral'].map((f) => `<button type="button" data-set="pkClass" data-val="${state.pkClass === f ? '' : f}" aria-pressed="${state.pkClass === f}" style="color:var(--f-${f})" title="${f}">${ico(f)}</button>`).join('')}</span>
+        <select id="pkt"><option value="">모든 종류</option>${['asset', 'event', 'skill'].map((t) => `<option value="${t}" ${state.pkType === t ? 'selected' : ''}>${esc(Object.values(DATA[state.lang]).find((c) => c.type_code === t)?.type_name || t)}</option>`).join('')}</select>
+        <span class="vbtns">${seg('pkView', [['image', '이미지'], ['se', '합성', !HAS_SE], ['hybrid', '하이브리드'], ['render', '렌더 타일'], ['list', '리스트']], state.pkView)}</span>
+      </div>
+      <div class="pk-main">
+        <div class="pk-results">${pickerResults(list)}</div>
+        <aside class="pk-detail">${detailCode ? `${faceHtml(detailCode, 'front', state.pkFace)}
+          <div class="actions"><button type="button" class="btn primary">「${esc(card(detailCode).name)}」 선택</button></div>
+          ${seg('pkFace', [['render', '렌더'], ['se', '합성', !HAS_SE], ['image', '원본']], state.pkFace)}` : ''}</aside>
+      </div>
+    </div>
+    <div class="cb-sheet">
+      <p class="lede" style="margin:0">비용·레벨 배지 — ${HAS_AC ? 'ArkhamCards 글리프(<code>level_N</code> / <code>inverted_level_N</code> + <code>cost</code> 숫자 글꼴)' : 'SVG 근사치 (AC_ROOT 없이 빌드됨)'}. 리스트(어두운 바탕)와 렌더 타일·카드 머리(진영색 바탕, 반전). 레벨 없음 · 0 · 1–5, 기술 카드는 비용 대신 진영 아이콘.</p>
+      ${['guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'neutral'].map((f, i) => {
+        const demo = [{ xp: null, cost: 1 }, { xp: 0, cost: 2 }, { xp: 1, cost: 3 }, { xp: 2, cost: 4 }, { xp: 3, cost: 0 }, { xp: 4, cost: -2 }, { xp: 5, cost: 10 }, { xp: 2, type_code: 'skill' }]
+          .map((d) => ({ type_code: 'asset', faction_code: f, ...d }));
+        return `<div class="row dark fac-${f}"><small>${f}</small>${demo.map((d) => costBadge(d)).join('')}</div>${i < 2 ? `<div class="row inv fac-${f}"><small>반전</small>${demo.map((d) => costBadge(d, { inv: true })).join('')}</div>` : ''}`;
+      }).join('')}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>⑤ 언어별 커버리지 → 자동 모드</h2>
+    <p class="lede">번역률은 <code>text ≠ real_text</code>인 카드 비율, 이미지는 <code>src/digests/&lt;root&gt;.json</code>의 <code>cards/</code> 항목 수. "자동"은 현지화 이미지가 있으면 원본, 없고 번역이 충분하면 합성(보드)·렌더(상세)를 고릅니다.</p>
+    <div class="panel"><table class="cov"><thead><tr><th>언어</th><th colspan="2">번역 텍스트</th><th colspan="2">현지화 이미지</th><th>자동 모드</th></tr></thead><tbody>${cov}</tbody></table></div>
+  </section>`;
+  fitAll();
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-set],[data-pick]');
+  if (!b || b.disabled) return;
+  if (b.dataset.pick) { state.pkSelected = b.dataset.pick; render(); return; }
+  const key = b.dataset.set, val = b.dataset.val;
+  if (key.startsWith('gface:')) state.galleryFaces[key.slice(6)] = val;
+  else if (key === 'cardsDark') state[key] = val === 'true';
+  else state[key] = val;
+  if (key === 'display' || key === 'lang') state.galleryFaces = {};
+  render();
+});
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'pkq') {
+    state.pkQuery = ev.target.value;
+    const pos = ev.target.selectionStart;
+    render();
+    const el = document.getElementById('pkq'); el.focus(); el.setSelectionRange(pos, pos);
+  }
+});
+document.addEventListener('change', (ev) => { if (ev.target.id === 'pkt') { state.pkType = ev.target.value; render(); } });
+let resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitAll, 80); });
+document.fonts?.ready.then(fitAll);
+document.fonts?.addEventListener?.('loadingdone', () => fitAll());
+render();
+</script>
+</body>
+</html>

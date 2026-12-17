@@ -437,6 +437,12 @@ def main() -> None:
     html = template
     html = html.replace('%%PLATES%%', json.dumps(plates))
     frames = json.loads((HERE / 'frames.json').read_text()) if (HERE / 'frames.json').exists() else {}
+    # "skip_encounter_sets": ["11", ...] -> 'skip' for every encounter card (and its back) of those code prefixes
+    enc_types = {'enemy', 'location', 'treachery', 'act', 'agenda', 'scenario', 'story', 'key', 'enemy_location'}
+    for pre in frames.pop('skip_encounter_sets', []):
+        for c in cards:
+            if c['code'].startswith(pre) and (c.get('type_code') in enc_types or c.get('faction_code') == 'mythos'):
+                frames[c['code']] = 'skip'  # over any other layout: the whole set stays uncomposited
     html = html.replace('%%FRAMES%%', json.dumps({k: v for k, v in frames.items() if not k.startswith('_')}))
     swaps = HERE / 'image_swaps.json'  # tools/linkcheck.py
     html = html.replace('%%IMG_SWAP%%', swaps.read_text() if swaps.exists() else '{}')

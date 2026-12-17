@@ -129,17 +129,17 @@ def frame_rgba(key: str, se_root: pathlib.Path = HERE / 'vendor/se'):
 
 
 def text_edges():
-    """Parchment edge per text-box row for the event / skill frames, card px rows [y, left, right]: the run of light
-    pixels through the card centre. Class frames share a shape, so they are pooled (median per row; a textured
+    """Parchment edge per text-box row for the event / skill / enemy frames, card px rows [y, left, right]: the run of
+    light pixels through the card centre. Class frames share a shape, so they are pooled (median per row; a textured
     frame's noise drops out); weakness frames get their own. Rows narrower than 60% of the widest (the 약점 band
     crossing the centre) are left out, the page interpolates over them."""
     import numpy as np
     from PIL import Image
-    def rows(key):
+    def rows(key, y0, y1, light=160):
         a = np.asarray(frame_rgba(key).resize((411, 561), Image.LANCZOS)).astype(int)[18:543, 18:393]
-        paper = (a[..., 3] > 200) & (a[..., :3].mean(-1) > 160)
+        paper = (a[..., 3] > 200) & (a[..., :3].mean(-1) > light)
         out = {}
-        for y in range(300, 506, 3):
+        for y in range(y0, y1, 3):
             row = paper[y]
             if not row[187]: continue
             l = r = 187
@@ -147,11 +147,15 @@ def text_edges():
             while r < 374 and row[r + 1]: r += 1
             out[y] = (l, r)
         return out
-    groups = {'Event': [f'Event-{f}' for f in 'GKRMVND'], 'Event-W': ['Event-W'],
-              'Skill': [f'Skill-{f}' for f in 'GKRMVN'], 'Skill-W': ['Skill-W']}
+    # player text boxes sit low on the card, an enemy's in its top half; the enemy parchment darkens towards its rim,
+    # so a lower brightness keeps that rim (at 160 the box lost 10-20px a side)
+    low, high = (300, 506), (100, 300, 120)
+    groups = {'Event': ([f'Event-{f}' for f in 'GKRMVND'], low), 'Event-W': (['Event-W'], low),
+              'Skill': ([f'Skill-{f}' for f in 'GKRMVN'], low), 'Skill-W': (['Skill-W'], low),
+              'Enemy': (['Enemy', 'EnemyST'], high), 'WeaknessEnemy': (['WeaknessEnemy'], high[:2])}  # white: 160 is right
     res = {}
-    for name, keys in groups.items():
-        per = [rows(k) for k in keys]
+    for name, (keys, span) in groups.items():
+        per = [rows(k, *span) for k in keys]
         ys = sorted({y for r in per for y in r})
         pts = []
         for y in ys:
@@ -160,11 +164,13 @@ def text_edges():
             pts.append([y, float(np.median([x[0] for x in v])), float(np.median([x[1] for x in v]))])
         wmax = max(r - l for _, l, r in pts)
         pts = [q for q in pts if q[2] - q[1] >= 0.6 * wmax]
-        # running median over 5 rows: a stray dark speck in the parchment must not dent the text
+        # over 5 rows: the running median, so a stray dark speck in the parchment does not dent the text; the enemy
+        # bowl takes the narrowest instead, as its side stars reach in for only 2-3 rows (y 223-229) and a median drops them
+        pick = (max, min) if name.endswith('Enemy') else (np.median, np.median)
         sm = []
         for i, (y, l, r) in enumerate(pts):
             w = pts[max(0, i - 2): i + 3]
-            sm.append([y, round(float(np.median([q[1] for q in w]))), round(float(np.median([q[2] for q in w])))])
+            sm.append([y, round(float(pick[0]([q[1] for q in w]))), round(float(pick[1]([q[2] for q in w])))])
         res[name] = sm
     return res
 

@@ -10,30 +10,52 @@
 
 ## 준비
 
+필요한 것: [uv](https://docs.astral.sh/uv/), git, curl. 카드 데이터(`cards_ko.json`)와 아이콘 글꼴은 [ArkhamHorror 한국어 포크](https://github.com/karlla1220/ArkhamHorror)의 `main`에서 가져옵니다. 필요한 파일만 받으면 31MB입니다.
+
 ```sh
-ARKHAM_ROOT=~/ArkhamHorror ./setup.sh          # uv 필요
-cp /path/to/SandollChunNyonM.ttf fonts/SandollChunNyonM-Regular.ttf   # 직접 준비
+git clone https://github.com/karlla1220/arkham-card-baker.git && cd arkham-card-baker
+git clone --depth 1 --filter=blob:none --sparse https://github.com/karlla1220/ArkhamHorror.git ../ArkhamHorror
+git -C ../ArkhamHorror sparse-checkout set --no-cone /frontend/src/assets/fonts/ /frontend/public/img/arkham/health.png \
+    /frontend/public/img/arkham/horror.png /frontend/public/img/arkham/slots/ /frontend/public/cards_ko.json
+ARKHAM_ROOT=../ArkhamHorror ./setup.sh
 ```
 
-`setup.sh`가 하는 일:
+`setup.sh`가 하는 일 (다시 돌려도 됩니다. 번역이 바뀌면 `ArkhamHorror`를 `git pull` 한 뒤 다시 실행):
 - `.venv` 만들기 (fonttools, pillow, opencv, playwright) + Chromium headless shell 설치
 - `vendor/se`: Strange Eons AHLCG 플러그인을 리소스 폴더만 sparse clone (커밋 고정)
 - `vendor/arkhamcards`: ArkhamCards의 비용·레벨 글리프(`app.ttf/json`, `cost.ttf`), 조우 세트·혼돈 토큰 IcoMoon 맵, `EncounterIcon.tsx` (커밋 고정)
-- `vendor/arkham`: `ARKHAM_ROOT`(ArkhamHorror 체크아웃)의 아이콘 글꼴·능력치/슬롯 그림, `cards_ko.json`
+- `vendor/arkham`: `ARKHAM_ROOT`의 아이콘 글꼴·능력치/슬롯 그림, 그리고 `cards_ko.json`(저장소 루트로)
 - `fonts/NotoSerifKR-Regular.ttf`(wght 500) · `-Bold.ttf`(700): Google Fonts 가변 글꼴에서 인스턴스
 - 선택: `vendor/bgtrans/traits.json`(특성 용어집, `[{"source_text": "Item", "translations": {"ko": "물품"}}, …]`)이 있으면 특성 줄을 그 용어로 맞춥니다.
+
+### 글꼴
+
+| 자리 | 추천 | 파일 | 비고 |
+|---|---|---|---|
+| 카드 이름 | **산돌천년 M** | `fonts/SandollChunNyonM-Regular.ttf` | 공식 한국어판과 같은 글꼴. 상용이라 직접 구매해 넣습니다. 기본값 |
+| 카드 이름 (무료) | **경기천년바탕 Regular** | `fonts/GyeonggiBatang-Regular.otf` | 경기도 공공 글꼴, 상업 이용 가능. `TITLE_FONT=GyeonggiBatang`(또는 `build.py --title-font GyeonggiBatang`) |
+| 본문 | **본명조 M / B** (Noto Serif KR 500·700) | `fonts/NotoSerifKR-{Regular,Bold}.ttf` | `setup.sh`가 받습니다 (OFL). 공식판 본문은 윤명조(상용)인데 그 대신 씁니다 |
+| 중국어 본문 (선택) | Noto Serif TC / SC | `fonts/NotoSerif{TC,SC}-VF.ttf` | `--lang zh` / `zh-cn`일 때만 (OFL) |
+
+제목 글꼴 파일이 없으면 `build.py`가 경고만 하고 다른 글꼴로 대신 찍으니, 둘 중 하나는 꼭 넣으세요. 카드 아이콘·숫자 글꼴은 Strange Eons 플러그인과 ArkhamHorror에서 오므로 따로 준비할 것이 없습니다.
 
 ## 만들기
 
 ```sh
 .venv/bin/python tools/fetch_images.py cards_ko.json   # arkham.build 스캔 → images/ (2초 간격·더 빠르게는 불가, 이어받기, 약 7,700장 5시간)
 .venv/bin/python tools/plates.py cards_ko.json         # 열쇠·적-장소: 영문을 지운 바탕 → plates/
-.venv/bin/python build.py --cards cards_ko.json        # → build/index.html (모든 카드, 자산 포함)
-.venv/bin/python tools/bake.py                         # → out/ko/cards/<code>[b].avif (이어하기, 브라우저 8개 동시: --jobs N)
+./bake_all.sh                                          # build → framefit → bake → out/ko/cards/<code>[b].avif
 ```
 
+`bake_all.sh`는 단계마다 다시 할지 묻습니다(Enter = 기본값, `YES=1`이면 모두 예). 환경 변수:
+- `CODES=01016,01104` 일부 카드만 (먼저 이걸로 몇 장 시험해 보세요)
+- `TITLE_FONT=GyeonggiBatang` 무료 제목 글꼴로
+- `IMG=<스캔 폴더>`, `OUT=<출력 폴더>` (기본 `images`, `out`)
+
+단계를 따로 돌릴 때는 `build.py --cards cards_ko.json` → `tools/framefit.py`(프레임을 스캔에 맞춤, `frames_fit.json`) → `build.py` 다시 → `tools/bake.py` 순서입니다. framefit을 건너뛰면 프레임이 스캔과 몇 px씩 어긋납니다.
+
 - 바탕 스캔이 아직 없는 면은 검은 창으로 굽지 않고 건너뛰고, 끝에 목록을 출력합니다.
-- 일부만: `build.py --codes 01016,01104` / `tools/bake.py 01016 01129:back`
+- 일부만 굽기: `tools/bake.py 01016 01129:back`
 - `out/<lang>/manifest.json`: 굽힌 파일마다 카드 코드·면·타입·이름·부제·사용한 SE 프레임(`Asset-NS +story`, `InvestigatorBack-KP` …)·바탕 이미지(스캔/지운 바탕)·글자 맞춤 크기. 다음 CLI 단계는 파일 이름 대신 이걸 읽으면 됩니다.
 - 형식: `tools/bake.py --format webp`, 검토용 PNG는 `--png`, 다시 만들기는 `--force`
 - 이미 받은 스캔이 있으면 `images`를 그 폴더로 심볼릭 링크하면 됩니다.

@@ -55,6 +55,7 @@ for wght, name in [(500, 'Regular'), (700, 'Bold')]:
 PY
   rm fonts/NotoSerifKR-VF.ttf
 fi
-[ -s fonts/SandollChunNyonM-Regular.ttf ] || echo 'note: put the title font at fonts/SandollChunNyonM-Regular.ttf (commercial, not downloaded)'
+[ -s fonts/SandollChunNyonM-Regular.ttf ] || [ -s fonts/GyeonggiBatang-Regular.otf ] \
+  || echo 'note: no title font. put SandollChunNyonM-Regular.ttf (commercial) or GyeonggiBatang-Regular.otf (free) in fonts/ (README: 글꼴)'
 
-echo 'setup done. next: tools/fetch_images.py, tools/plates.py, build.py, tools/bake.py (see README)'
+echo 'setup done. next: tools/fetch_images.py, tools/plates.py, ./bake_all.sh (see README)'

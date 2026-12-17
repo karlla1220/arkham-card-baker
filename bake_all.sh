@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Full bake: images/ -> build/index.html -> frames_fit.json -> out/. Asks before each step that would redo
 # or overwrite work; Enter takes the default in [].
-# Env: CODES=01016,10558 (build only these cards), IMG=<scan dir>, OUT=<dir>, YES=1 (answer yes to everything),
+# Env: CODES=01016,10558 (build only these cards), IMG=<scan dir>, OUT=<dir>, TITLE_FONT=GyeonggiBatang,
+#      YES=1 (answer yes to everything),
 #      no terminal (cron, pipe): every question takes its default.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -20,7 +21,7 @@ ask() {  # ask "question" y|n  -> 0 = yes
 
 echo "== 1/4 build page from $IMG${CODES:+ (only $CODES)}"
 if [ ! -f build/index.html ] || ask "   rebuild build/index.html?" y; then
-  $KEEP $PY build.py --cards cards_ko.json --images "$IMG" ${CODES:+--codes "$CODES"}
+  $KEEP $PY build.py --cards cards_ko.json --images "$IMG" ${CODES:+--codes "$CODES"} ${TITLE_FONT:+--title-font "$TITLE_FONT"}
 else
   echo "   keeping build/index.html (it must have been built from $IMG)"
 fi
